@@ -1,0 +1,28 @@
+body.hala{background:#0b1b33;color:#fff6ec}
+.hala #scenery{opacity:.4;background:linear-gradient(120deg,#ff8a1f,#ffb25c,#2f7bff,#0e3a8c,#ff8a1f);background-size:400% 400%;animation:rainbow 14s ease infinite}
+.hala section{background:#0d2142ee;border-color:#ff9a3d}
+.hala #controls{background:#0d2142ef;border-color:#2f7bff88}
+.hala button{background:#14315f;border-color:#ff9a3d}
+.hala button:hover{background:#1f4a8f}
+.hala a{color:#ffc58a}
+.hala :focus-visible{outline-color:#ff9a3d}
+.hala .number-grid button{background:linear-gradient(145deg,#1b4a9a,#0e2a57);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.hala .number-grid button small{font-size:11px;font-weight:600;line-height:1.2;color:#ffc58a;overflow-wrap:anywhere}
+.hala .number-grid button:hover{border-color:#ffb25c;background:#ff8a1f33}
+.hala #game{background:#0a1a36}
+.hala #game::before{background:linear-gradient(115deg,#ff8a1f66,#2f7bff66,#ffb25c55,#0e3a8c88,#ff8a1f66);background-size:400% 400%;animation:rainbow 10s ease infinite}
+.hala #answers button{background:#0f2750e8}
+.hala #answers .correct{background:#0f5a8f;border-color:#ffb25c}
+.hala #answers .wrong{background:#7a3a10;border-color:#ff9a3d}
+.hala #volume::-webkit-slider-runnable-track{background:linear-gradient(90deg,#2f7bff 0%,#ff8a1f var(--fill),#484057 var(--fill),#484057 100%)}
+.hala #volume::-moz-range-progress{background:linear-gradient(90deg,#2f7bff,#ff8a1f)}
+.hala #volume::-webkit-slider-thumb,.hala #volume::-moz-range-thumb{background:#ffb25c;box-shadow:0 0 14px #ff8a1f88}
+.hala #volume-value,.hala #score{color:#ffd9b0}
+.hala .reaction{color:#fff3e0;text-shadow:4px 5px 0 #0e3a8c,0 0 24px #ff8a1f}
+.hala #clock.urgent{color:#ffb25c}
+#slo{padding:2px 10px;border:1px solid #ff9a3d;border-radius:99px;background:#ff8a1f;color:#0b1b33;font-weight:900;letter-spacing:.08em;font-size:13px}
+.hala.slo #scenery{animation-duration:40s}
+.hala.slo #game::before{animation-duration:30s;filter:saturate(1.4) blur(2px)}
+.hala.slo .reaction{animation-duration:4s}
+.hala.slo #game{box-shadow:0 0 60px #2f7bff88 inset}
+body.hala.reduced #scenery,body.hala.reduced #game::before,body.hala.reduced .reaction{animation:none}
