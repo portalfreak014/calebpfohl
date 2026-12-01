@@ -1,18 +1,22 @@
 import {MEME_FILES,REACTION_DURATION_MS} from './chaos-config.js';
+const NICE_TEXT_CHANCE=.5;
 const loaded=[];let previous=null,cleanup=null;
-for(const name of MEME_FILES){
+let names=[...MEME_FILES];
+try{const response=await fetch(new URL('./data/chaos-memes.json',import.meta.url).href,{cache:'no-cache'});if(response.ok){const found=await response.json();if(Array.isArray(found))names=[...new Set([...names,...found])];}}catch{}
+for(const name of names){
   if(typeof name!=='string'||!/^[\w .()-]+\.(png|jpe?g|webp|avif|gif)$/i.test(name))continue;
-  const image=new Image();image.alt='';image.onload=()=>loaded.push({name,image});image.src=new URL('./assets/memes/'+name,import.meta.url).href;
+  const image=new Image();image.alt='';image.onload=()=>loaded.push({name,image});image.src=new URL('./assets/memes/'+encodeURIComponent(name),import.meta.url).href;
 }
 export function clearReaction(){if(cleanup)cleanup();cleanup=null;}
 export function playReaction(container,reduced){
   clearReaction();
   const candidates=loaded.filter(item=>item.name!==previous);
   const list=candidates.length?candidates:loaded;
-  const selected=!reduced&&list.length?list[Math.floor(Math.random()*list.length)]:null;
+  const useImage=!reduced&&list.length>0&&Math.random()>=NICE_TEXT_CHANCE;
+  const selected=useImage?list[Math.floor(Math.random()*list.length)]:null;
   const node=document.createElement('div');node.className='reaction';node.style.animation='none';
   node.style.left='50%';node.style.top='50%';node.style.maxWidth='80vw';
-  if(selected){previous=selected.name;const image=selected.image.cloneNode();image.style.cssText='display:block;width:clamp(140px,45vw,320px);max-width:75vw;max-height:45vh;object-fit:contain;border-radius:16px;box-shadow:0 8px 30px #0006';node.style.textShadow='none';node.append(image);}else node.textContent='nice';
+  if(selected){previous=selected.name;const image=selected.image.cloneNode();image.style.cssText='display:block;width:clamp(140px,45vw,320px);max-width:75vw;max-height:45vh;object-fit:contain;background:none;border:0;box-shadow:none';node.style.textShadow='none';node.style.background='none';node.append(image);}else node.textContent='nice';
   const tilt=Math.random()*36-18;
   const transform=(x,y,rotation,scale=1)=>`translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rotation}deg) scale(${scale})`;
   node.style.transform=transform(0,0,tilt);container.append(node);
