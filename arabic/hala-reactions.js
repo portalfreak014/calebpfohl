@@ -1,8 +1,10 @@
 import {HALA_MEME_FILES,REACTION_DURATION_MS} from './hala-config.js';
 const loaded=[];let previous=null,cleanup=null;
-for(const name of HALA_MEME_FILES){
+let names=[...HALA_MEME_FILES];
+try{const response=await fetch(new URL('./data/hala-memes.json',import.meta.url).href,{cache:'no-cache'});if(response.ok){const found=await response.json();if(Array.isArray(found))names=[...new Set([...names,...found])];}}catch{}
+for(const name of names){
   if(typeof name!=='string'||!/^[\w .()-]+\.(png|jpe?g|webp|avif|gif)$/i.test(name))continue;
-  const image=new Image();image.alt='';image.onload=()=>loaded.push({name,image});image.src=new URL('./assets/memes/hala/'+name,import.meta.url).href;
+  const image=new Image();image.alt='';image.onload=()=>loaded.push({name,image});image.src=new URL('./assets/memes/hala/'+encodeURIComponent(name),import.meta.url).href;
 }
 export function clearReaction(){if(cleanup)cleanup();cleanup=null;}
 export function playReaction(container,reduced){
