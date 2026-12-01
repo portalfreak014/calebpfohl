@@ -1,5 +1,6 @@
 import {parseGlossary,selectWords} from './chaos-vocabulary.js';
 import {ANSWER_HOLD_MS,QUESTION_TIME_MS} from './chaos-config.js';
+import {playReaction,clearReaction} from './hala-reactions.js';
 const SLO_CHANCE=.08,SLO_MIN_MS=1000,SLO_MAX_MS=2000,SLO_RATE=.75;
 const SONGS=['Gravity','Slow Dancing in a Burning Room','Daughters','Neon','Waiting on the World to Change','Your Body Is a Wonderland','Belief','Vultures','Why Georgia','Heartbreak Warfare','Half of My Heart','Last Train Home'];
 const $=id=>document.getElementById(id),panels=['setup','count','game','results'];
@@ -7,12 +8,11 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');$('reduced').checked
 function isReduced(){return $('reduced').checked||motion.matches;}
 function effects(){clearReaction();document.body.classList.toggle('reduced',isReduced());if(isReduced())setSlow(false);}
 const shuffle=values=>{const a=[...values];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-let state='setup',unit=null,deck=[],pool=[],index=0,streak=0,best=0,score=0,correct=0,missed=[],answered=false,countdown=null,advanceTimer=null,questionTimer=null,frame=null,deadline=0,reactionTimer=null,sloTimers=[];
+let state='setup',unit=null,deck=[],pool=[],index=0,streak=0,best=0,score=0,correct=0,missed=[],answered=false,countdown=null,advanceTimer=null,questionTimer=null,frame=null,deadline=0,sloTimers=[];
 const cache=new Map(),player=new Audio(new URL('./assets/newlight.mp3',import.meta.url).href);player.loop=true;player.preload='none';player.volume=.25;
 function setSlow(on){document.body.classList.toggle('slo',on);$('slo').hidden=!on;player.playbackRate=on?SLO_RATE:1;}
 function clearSlo(){for(const t of sloTimers)clearTimeout(t);sloTimers=[];setSlow(false);}
 function scheduleSlo(){if(isReduced()||Math.random()>=SLO_CHANCE)return;const wait=700+Math.random()*2300,length=SLO_MIN_MS+Math.random()*(SLO_MAX_MS-SLO_MIN_MS);sloTimers.push(setTimeout(()=>{if(state!=='game'||answered)return;setSlow(true);sloTimers.push(setTimeout(()=>setSlow(false),length));},wait));}
-function clearReaction(){clearTimeout(reactionTimer);reactionTimer=null;const r=$('reactions');if(r)r.replaceChildren();}
 $('reduced').onchange=effects;motion.addEventListener('change',effects);
 let musicAttempt=0;
 function music(){const attempt=++musicAttempt;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}player.play().then(()=>{if(attempt===musicAttempt){$('audio-status').textContent='';$('audio-retry').hidden=true;}}).catch(()=>{if(attempt!==musicAttempt)return;$('audio-status').textContent='Tap Play music to retry the soundtrack.';$('audio-retry').hidden=false;});}
@@ -23,7 +23,7 @@ function clearQuestion(){clearTimeout(questionTimer);questionTimer=null;cancelAn
 function clearAdvance(){clearTimeout(advanceTimer);advanceTimer=null;}
 function clearEffects(){clearReaction();}
 function show(next){state=next;for(const id of panels)$(id).hidden=id!==next;}
-function peak(){clearReaction();const node=document.createElement('div');node.className='reaction';node.textContent='peak';$('reactions').append(node);reactionTimer=setTimeout(clearReaction,1600);}
+function peak(){playReaction($('reactions'),isReduced());}
 function chooseUnits(){clearQuestion();clearAdvance();clearInterval(countdown);clearEffects();show('setup');$('units').hidden=false;$('chapter-panel').hidden=true;$('setup-title').textContent='Choose a unit';$('load').textContent='';$('setup-title').focus();}
 function chooseUnit(id){unit=id;$('units').hidden=true;$('chapter-panel').hidden=false;$('setup-title').textContent=`Unit ${id.replace('unit','')}`;$('chapters').replaceChildren();
   for(const chapter of window.UnitsManifest.getAvailableChapters(id)){const button=document.createElement('button');button.type='button';button.textContent=chapter.number;button.setAttribute('aria-label',chapter.title);button.onclick=()=>start(chapter.id);$('chapters').append(button);}
