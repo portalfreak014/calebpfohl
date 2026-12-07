@@ -31,6 +31,7 @@
   const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   D.forEach(m => {
+    if (m.pack) return; // question packs keep their own mix of true/false and fill-in questions
     m.mc = m.mc.filter(x => !REPEATS.has(x[0]));
     if (fillOn) {
       // With fill-in on, drop any multiple-choice question that asks about a fill-in answer:
