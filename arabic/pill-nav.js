@@ -2,13 +2,27 @@
   const root = document.querySelector('[data-pill-nav]');
   if (!root) return;
 
-  // Pages differ in how they load the icon font and style it; make sure the nav always has both.
-  if (!document.querySelector('link[href*="Material+Symbols+Rounded"]')) {
-    const fontLink = document.createElement('link');
-    fontLink.rel = 'stylesheet';
-    fontLink.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap';
-    document.head.appendChild(fontLink);
+  // Nav icons are inline SVG (Material icon paths), so they never depend on the icon font loading or its styling.
+  const ICONS = {
+    home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+    menu_book: 'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
+    school: 'M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z',
+    account_circle: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM7.07 18.28c.43-.9 3.05-1.78 4.93-1.78s4.51.88 4.93 1.78C15.57 19.36 13.86 20 12 20s-3.57-.64-4.93-1.72zm11.29-1.45c-1.43-1.74-4.9-2.33-6.36-2.33s-4.93.59-6.36 2.33C4.62 15.49 4 13.82 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8c0 1.82-.62 3.49-1.64 4.83zM12 6c-1.94 0-3.5 1.56-3.5 3.5S10.06 13 12 13s3.5-1.56 3.5-3.5S13.94 6 12 6zm0 5c-.83 0-1.5-.67-1.5-1.5S11.17 8 12 8s1.5.67 1.5 1.5S12.83 11 12 11z',
+    settings: 'M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z',
+    quiz: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-2h2v2zm2.07-7.75l-.9.92C14.45 10.9 14 11.5 14 13h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z',
+    style: 'M2.53 19.65l1.34.56v-9.03l-2.43 5.86c-.41 1.02.08 2.19 1.09 2.61zm19.5-3.7L17.07 3.98c-.31-.75-1.04-1.21-1.81-1.23-.26 0-.53.04-.79.15L7.1 5.95c-.75.31-1.21 1.03-1.23 1.8-.01.27.04.54.15.8l4.96 11.97c.31.76 1.05 1.22 1.83 1.23.26 0 .52-.05.77-.15l7.36-3.05c1.02-.42 1.51-1.59 1.09-2.6zM7.88 8.75c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-2 11c0 1.1.9 2 2 2h1.45l-3.45-8.34v6.34z',
+    public: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z',
+    close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'
+  };
+  function svgify(scope) {
+    scope.querySelectorAll('.material-symbols-rounded').forEach(el => {
+      const name = el.textContent.trim();
+      if (!ICONS[name]) return;
+      el.className = 'pn-icon';
+      el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICONS[name] + '"/></svg>';
+    });
   }
+  const setIcon = (el, name) => el.querySelector('path')?.setAttribute('d', ICONS[name]);
 
   // Works whether the page is served as arabic.html or as the extensionless /arabic URL.
   const page = (location.pathname.split('/').pop() || 'arabic').replace(/\.html$/, '') + '.html';
@@ -40,13 +54,8 @@
 
   root.innerHTML = `
     <style>
-      /* Icon styling owned by the nav so it does not depend on the host page. */
-      [data-pill-nav] .material-symbols-rounded {
-        font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;
-        letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;
-        -webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;
-        font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24;
-      }
+      [data-pill-nav] .pn-icon { display:inline-grid;place-items:center;width:24px;height:24px;line-height:0; }
+      [data-pill-nav] .pn-icon svg { display:block;width:100%;height:100%;fill:currentColor; }
       /* Study menu colors are set here (not taken from the page) so they look the same on every page. */
       [data-pill-nav] {
         --sf-bg:#6750a4; --sf-fg:#ffffff; --sc-bg:#e9ddff; --sc-fg:#21005d;
@@ -94,8 +103,8 @@
       }
       [data-pill-nav] .study-fab:hover { filter:brightness(1.06); }
       [data-pill-nav] .study-fab:focus-visible { outline:3px solid var(--sf-bg);outline-offset:3px; }
-      [data-pill-nav] .study-fab .material-symbols-rounded { transition:transform 260ms ease; }
-      [data-pill-nav] .study-fab[aria-expanded=true] .material-symbols-rounded { transform:rotate(90deg); }
+      [data-pill-nav] .study-fab .pn-icon { transition:transform 260ms ease; }
+      [data-pill-nav] .study-fab[aria-expanded=true] .pn-icon { transform:rotate(90deg); }
 
       /* Fan of three options: each starts stacked at the button, then slides up and out. */
       [data-pill-nav] .study-menu { position:absolute;left:50%;bottom:calc(100% + 8px);width:0;height:0;pointer-events:none; }
@@ -116,7 +125,7 @@
         display:grid;place-items:center;width:58px;height:58px;border-radius:50%;
         background:var(--sc-bg);color:var(--sc-fg);box-shadow:0 4px 14px rgb(0 0 0 / .3);
       }
-      [data-pill-nav] .study-menu .bubble .material-symbols-rounded { font-size:28px; }
+      [data-pill-nav] .study-menu .bubble .pn-icon { width:28px;height:28px; }
       [data-pill-nav] .study-menu a[aria-current=page] .bubble { outline:3px solid var(--sf-bg);outline-offset:2px; }
       [data-pill-nav] .study-menu a:focus-visible .bubble { outline:3px solid var(--sf-bg);outline-offset:3px; }
       [data-pill-nav] .study-menu .lbl {
@@ -138,7 +147,7 @@
         html[data-pill-navigation] [data-hamburger-menu] { display: block !important; }
       }
       @media (prefers-reduced-motion: reduce) {
-        [data-pill-nav] .nav, [data-pill-nav] .study-fab .material-symbols-rounded,
+        [data-pill-nav] .nav, [data-pill-nav] .study-fab .pn-icon,
         [data-pill-nav] .study-menu a, [data-pill-nav] .study-scrim { transition: none; }
       }
     </style>
@@ -161,13 +170,17 @@
     </nav>
   `;
 
+  svgify(root);
+  // The account button is swapped in by another script after this one runs; convert its icon too.
+  new MutationObserver(() => svgify(root)).observe(root, { childList: true, subtree: true });
+
   document.documentElement.setAttribute('data-pill-navigation', '');
   const desktop = window.matchMedia('(min-width: 700px)');
   const nav = root.querySelector('.nav');
   const fab = root.querySelector('.study-fab');
   const menu = root.querySelector('.study-menu');
   const scrim = root.querySelector('.study-scrim');
-  const fabIcon = fab.querySelector('.material-symbols-rounded');
+  const fabIcon = fab.querySelector('.pn-icon');
   let hidden = false;
   let frame = null;
   let direction = 0;
@@ -179,7 +192,7 @@
     menu.classList.toggle('open', open);
     scrim.classList.toggle('open', open);
     fab.setAttribute('aria-expanded', String(open));
-    fabIcon.textContent = open ? 'close' : 'school';
+    setIcon(fabIcon, open ? 'close' : 'school');
     if (open) menu.querySelector('[data-slot=top]')?.focus();
     else if (restoreFocus) fab.focus();
   }
