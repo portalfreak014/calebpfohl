@@ -46,7 +46,13 @@
     const D = window.AS2;
     const box = document.getElementById('quiz');
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const norm = s => String(s).toLowerCase().replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+    // Normalize Latin and Arabic text: drop diacritics, unify alef/yaa/taa-marbuta forms
+    const norm = s => String(s).toLowerCase()
+      .replace(/[\u064b-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+      .replace(/\u0649/g, '\u064a')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
     // Edit distance counting insert, delete, replace and adjacent swap as one edit each
@@ -85,6 +91,19 @@
       'amazigh':'\u0623\u0645\u0627\u0632\u064a\u063a','wasta':'\u0648\u0627\u0633\u0637\u0629','kafala':'\u0643\u0641\u0627\u0644\u0629','fusha':'\u0641\u0635\u062d\u0649','ammiyya':'\u0639\u0627\u0645\u064a\u0629','arabizi':'\u0639\u0631\u0628\u064a\u0632\u064a',
       'riba':'\u0631\u0628\u0627','mashriq':'\u0645\u0634\u0631\u0642','maghreb':'\u0645\u063a\u0631\u0628','tamazight':'\u062a\u0645\u0627\u0632\u064a\u063a\u062a','zaatari':'\u0627\u0644\u0632\u0639\u062a\u0631\u064a','moudawana':'\u0645\u062f\u0648\u0646\u0629 \u0627\u0644\u0623\u0633\u0631\u0629','barakah':'\u0628\u0631\u0627\u0643\u0629','masdar':'\u0645\u0635\u062f\u0631'
     };
+    // Extra accepted Arabic-script spellings for fill-in answers that have an Arabic equivalent
+    const AR_ALT = {
+      'majlis':['\u0645\u062c\u0644\u0633','\u0627\u0644\u0645\u062c\u0644\u0633'],
+      'iftar':['\u0625\u0641\u0637\u0627\u0631','\u0627\u0641\u0637\u0627\u0631','\u0627\u0644\u0625\u0641\u0637\u0627\u0631'],
+      'dallah':['\u062f\u0644\u0629','\u062f\u0644\u0647','\u0627\u0644\u062f\u0644\u0629'],
+      'dabke':['\u062f\u0628\u0643\u0629','\u062f\u0628\u0643\u0647','\u0627\u0644\u062f\u0628\u0643\u0629'],
+      'wasta':['\u0648\u0627\u0633\u0637\u0629','\u0627\u0644\u0648\u0627\u0633\u0637\u0629'],
+      'kafala':['\u0643\u0641\u0627\u0644\u0629','\u0643\u0641\u0627\u0644\u0647','\u0627\u0644\u0643\u0641\u0627\u0644\u0629'],
+      'fusha':['\u0641\u0635\u062d\u0649','\u0627\u0644\u0641\u0635\u062d\u0649','\u0641\u0635\u062d\u064a'],
+      'arabizi':['\u0639\u0631\u0628\u064a\u0632\u064a','\u0639\u0631\u0628\u064a\u0632\u0649','\u0627\u0631\u0627\u0628\u064a\u0632\u064a'],
+      'ammiyya':['\u0639\u0627\u0645\u064a\u0629','\u0627\u0644\u0639\u0627\u0645\u064a\u0629','\u0639\u0627\u0645\u064a\u0647'],
+      'riba':['\u0631\u0628\u0627','\u0627\u0644\u0631\u0628\u0627']
+    };
     const arKeys = Object.keys(AR).sort((a, b) => b.length - a.length);
     const arRe = new RegExp('(^|[^A-Za-z])(' + arKeys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'gi');
     const tr = s => String(s).replace(arRe, (m, pre, term) => pre + AR[term.toLowerCase()]);
@@ -97,8 +116,13 @@
       mods.forEach(m => {
         m.mc.forEach(x => mc.push({ t: 'mc', m: m.n, q: x[0], a: x[1], o: x.slice(1) }));
         m.fb.forEach(x => {
-          const extra = AR[String(x[1]).toLowerCase()];
-          fb.push({ t: 'fb', m: m.n, q: x[0], a: x[1], ok: extra ? x[2].concat(extra) : x[2] });
+          const key = String(x[1]).toLowerCase();
+          const alt = AR_ALT[key];
+          fb.push({
+            t: 'fb', m: m.n, q: x[0], a: x[1],
+            ok: alt ? x[2].concat(alt) : x[2],
+            dual: alt ? x[1] + ' or ' + alt[0] : null
+          });
         });
       });
       if (nParam === 'all') return shuffle(mc.concat(fb));
@@ -106,6 +130,8 @@
       const nf = Math.min(Math.round(total * 0.2), fb.length);
       return shuffle(shuffle(fb).slice(0, nf).concat(shuffle(mc).slice(0, total - nf)));
     }
+
+    const shown = q => q.dual || tr(q.a);
 
     let qs, i, score, missed;
 
@@ -125,7 +151,7 @@
     function finish(q, correct, fbEl) {
       if (correct) score++; else missed.push(q);
       fbEl.className = 'fb ' + (correct ? 'ok' : 'bad');
-      fbEl.textContent = correct ? 'Correct' : 'Answer: ' + tr(q.a);
+      fbEl.textContent = correct ? (q.dual ? 'Correct \u2014 ' + q.dual : 'Correct') : 'Answer: ' + shown(q);
       const next = el('button', 'btn next', i + 1 < qs.length ? 'Next' : 'See results');
       next.type = 'button';
       next.addEventListener('click', () => { i++; i < qs.length ? show() : results(); });
@@ -162,7 +188,9 @@
         };
         chk.addEventListener('click', go);
         inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) go(); } });
-        row.append(inp, chk); box.append(row, fbEl); inp.focus();
+        row.append(inp, chk); box.append(row);
+        if (q.dual) box.append(el('p', 'm', 'Extra credit: you can answer in English or Arabic.'));
+        box.append(fbEl); inp.focus();
       }
     }
 
@@ -172,7 +200,7 @@
       if (missed.length) {
         box.append(el('p', 'm', 'Review these:'));
         const ul = el('ul', 'miss');
-        missed.forEach(q => ul.append(el('li', '', tr(q.q) + ' \u2192 ' + tr(q.a))));
+        missed.forEach(q => ul.append(el('li', '', tr(q.q) + ' \u2192 ' + shown(q))));
         box.append(ul);
       }
       const acts = el('div', 'acts'); acts.style.marginTop = '18px';
