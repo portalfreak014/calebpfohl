@@ -1,9 +1,10 @@
 (function () {
   // flashcards.html loads the icon font but never defines the .material-symbols-rounded class outside the pill nav,
   // so icon names (close, style, groups, volume_up) showed up as text. Define it once here.
+  // No display rule on purpose: .chapter-icon and the buttons center their icon with display:grid.
   var iconStyle = document.createElement('style');
   iconStyle.textContent =
-    '.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;}';
+    '.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;}';
   document.head.appendChild(iconStyle);
 
   var voiceReady = import('./tts-voice.js').catch(function () {});
