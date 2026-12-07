@@ -34,7 +34,7 @@ if (html.includes('id="fursa-home-branding"')) {
       </a>
     </section>`, 'hero');
 
-  replaceRequired(/<section class="section">\s*<div class="heading">\s*<h2>Units<\/h2>/, '<section class="section" id="chapter-quizzes" aria-labelledby="chapter-quizzes-title">\n      <div class="heading">\n        <h2 id="chapter-quizzes-title">Chapter quizzes</h2>', 'chapter target');
+  replaceRequired(/<section class="section">\s*<details class="grp" id="chapter-quizzes-group">/, '<section class="section" id="chapter-quizzes">\n      <details class="grp" id="chapter-quizzes-group">', 'chapter target');
 
   replaceRequired(/    function updateStartLink\(\) \{[\s\S]*?\n    \}\n\n    function render\(\)/, `    function updateStartLink() {
       start.href = '#chapter-quizzes';
