@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  // Quiz page only: no credits/disclaimer footer for now (footer.js only fills elements that still exist).
+  if (/area-studies-quiz/.test(location.pathname)) document.querySelectorAll('[data-study-footer]').forEach(host => host.remove());
+
   const D = window.AS2;
   if (!Array.isArray(D) || window.__as2Options) return;
   window.__as2Options = true;
