@@ -90,6 +90,7 @@
         <a href="glossary.html"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span>Glossary</a>
         <a href="flashcards.html"><span class="material-symbols-rounded" aria-hidden="true">style</span>Flashcards</a>
         <a href="match.html"><span class="material-symbols-rounded" aria-hidden="true">extension</span>Match</a>
+        <a href="area-studies.html"><span class="material-symbols-rounded" aria-hidden="true">public</span>Area Studies</a>
         <a href="roots.html"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span>Freya's Root Chart</a>
         <button id="progress-menu-button" type="button" disabled><span class="material-symbols-rounded" aria-hidden="true">bar_chart</span><span>Progress <small>(Coming soon)</small></span></button>
         <a href="docs.html"><span class="material-symbols-rounded" aria-hidden="true">description</span>Docs</a>
