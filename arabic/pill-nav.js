@@ -2,6 +2,14 @@
   const root = document.querySelector('[data-pill-nav]');
   if (!root) return;
 
+  // Pages differ in how they load the icon font and style it; make sure the nav always has both.
+  if (!document.querySelector('link[href*="Material+Symbols+Rounded"]')) {
+    const fontLink = document.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap';
+    document.head.appendChild(fontLink);
+  }
+
   const page = location.pathname.split('/').pop() || 'arabic.html';
   const before = [
     { href: 'arabic.html', icon: 'home', label: 'Home' },
@@ -30,6 +38,13 @@
 
   root.innerHTML = `
     <style>
+      /* Icon styling owned by the nav so it does not depend on the host page. */
+      [data-pill-nav] .material-symbols-rounded {
+        font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;
+        letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;
+        -webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;
+        font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24;
+      }
       /* Study menu colors are set here (not taken from the page) so they look the same on every page. */
       [data-pill-nav] {
         --sf-bg:#6750a4; --sf-fg:#ffffff; --sc-bg:#e9ddff; --sc-fg:#21005d;
