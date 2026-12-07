@@ -112,6 +112,9 @@
         row.dataset.bookNote = '1';
         const entry = notes.get(keyOf(unit, Number(match[1]), ownText(arabic)));
         if (!entry) return;
+        // If the build step has not already swapped in the corrected meaning, do it here.
+        const textNode = [...english.childNodes].find(node => node.nodeType === 3 && clean(node.textContent));
+        if (textNode && clean(textNode.textContent) === clean(entry.book)) textNode.textContent = entry.en;
         const id = 'book-note-' + (++counter);
         english.append(makeButton(entry, id), makeNote(entry, id));
       });
@@ -162,7 +165,8 @@
     .then(response => response.ok ? response.json() : { corrections: [] })
     .then(data => {
       (data.corrections || []).forEach(entry => notes.set(keyOf(entry.unit, entry.chapter, entry.arabic), entry));
+      console.info('[book-notes] loaded ' + notes.size + ' correction(s)');
       if (notes.size) init();
     })
-    .catch(() => {});
+    .catch(error => console.warn('[book-notes] could not load corrections:', error));
 })();

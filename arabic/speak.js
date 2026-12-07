@@ -1,4 +1,5 @@
 (function () {
+  import('./book-notes.js').catch(function () {});
   function initReturn() {
     var back = new URLSearchParams(location.search).get('return');
     if (!back || !/^glossary\.html(#[A-Za-z0-9_-]+)?$/.test(back)) return;
