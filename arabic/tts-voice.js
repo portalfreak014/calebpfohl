@@ -12,6 +12,47 @@
   let listLoaded = false;
   let helpOpen = false;
 
+  // Ask the browser to treat this page's sound as media (plays even with the iPhone Silent switch on).
+  function setPlaybackSession() {
+    try { if ('audioSession' in navigator && navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+  setPlaybackSession();
+
+  // Older iOS and speech output can still follow the Silent switch, so while speaking we also keep a silent
+  // media track playing. iOS then keeps the page on the media (playback) channel instead of the ringer channel.
+  let silentEl = null;
+  let releaseTimer = null;
+  function silentAudio() {
+    if (silentEl) return silentEl;
+    const rate = 8000;
+    const buffer = new ArrayBuffer(44 + rate);
+    const view = new DataView(buffer);
+    const text = (offset, s) => { for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i)); };
+    text(0, 'RIFF'); view.setUint32(4, 36 + rate, true); text(8, 'WAVE'); text(12, 'fmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+    text(36, 'data'); view.setUint32(40, rate, true);
+    for (let i = 0; i < rate; i++) view.setUint8(44 + i, 128);
+    silentEl = document.createElement('audio');
+    silentEl.src = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    silentEl.loop = true;
+    silentEl.preload = 'auto';
+    silentEl.setAttribute('playsinline', '');
+    silentEl.setAttribute('aria-hidden', 'true');
+    return silentEl;
+  }
+  function holdPlayback() {
+    setPlaybackSession();
+    if (!isIOS) return;
+    clearTimeout(releaseTimer);
+    try { const p = silentAudio().play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  function releasePlayback() {
+    if (!silentEl) return;
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { if (!synth || !synth.speaking) { try { silentEl.pause(); } catch (e) {} } }, 700);
+  }
+
   const readSaved = () => { try { return JSON.parse(localStorage.getItem(VOICE_KEY) || 'null'); } catch (e) { return null; } };
   const writeSaved = v => { try { localStorage.setItem(VOICE_KEY, JSON.stringify({ voiceURI: v.voiceURI, name: v.name, lang: v.lang })); } catch (e) {} };
   const isArabic = v => /^ar([-_]|$)/i.test(v.lang || '');
@@ -75,7 +116,7 @@
       settings.textContent = 'Voice settings';
       row.append(install, settings);
     } else if (isIOS) {
-      body.textContent = 'Add an Arabic voice: Settings, Accessibility, Spoken Content, Voices, Arabic, then download one. Also check the silent switch and volume, then reload this page.';
+      body.textContent = 'Add an Arabic voice: Settings, Accessibility, Spoken Content, Voices, Arabic, then download one. Also check the volume, then reload this page.';
     } else {
       body.textContent = 'Add an Arabic voice in your system settings (Windows: Settings, Time & language, Speech, Add voices; Mac: System Settings, Accessibility, Spoken Content), restart the browser, then reload this page.';
     }
@@ -95,6 +136,7 @@
   }
 
   function noteFailure() {
+    releasePlayback();
     pickVoice();
     if (listLoaded && !voice) showHelp('novoice');
     else showHelp('silent');
@@ -108,7 +150,7 @@
     utterance.rate = 0.85;
     let started = false;
     utterance.onstart = () => { started = true; };
-    utterance.onend = () => { started = true; };
+    utterance.onend = () => { started = true; releasePlayback(); };
     utterance.onerror = event => {
       if (event.error === 'canceled' || event.error === 'interrupted') return;
       started = true;
@@ -135,13 +177,16 @@
     if (!text) return;
     if (!synth) { showHelp('unsupported'); return; }
     pickVoice();
+    holdPlayback();
     attempt(text, 0);
   }
 
   window.FursaVoice = {
     speak,
-    cancel() { if (synth) synth.cancel(); },
+    cancel() { if (synth) synth.cancel(); releasePlayback(); },
     hasArabicVoice() { return Boolean(pickVoice()); },
+    holdPlayback,
+    releasePlayback,
     isSupported: Boolean(synth)
   };
 })();
