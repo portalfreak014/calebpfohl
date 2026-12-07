@@ -1,4 +1,5 @@
 (() => {
+  const scriptBase = document.currentScript && document.currentScript.src;
   const root = document.querySelector('[data-pill-nav]');
   if (!root) return;
 
@@ -27,6 +28,14 @@
   // Works whether the page is served as arabic.html or as the extensionless /arabic URL.
   const page = (location.pathname.split('/').pop() || 'arabic').replace(/\.html$/, '') + '.html';
   const onHome = page === 'arabic.html';
+
+  // Area Studies gets the same scroll-up button as the other pages.
+  if (page === 'area-studies.html' && scriptBase && ![...document.scripts].some(script => /scrollup\.js/.test(script.src))) {
+    const scrollScript = document.createElement('script');
+    scrollScript.src = new URL('./scrollup.js', scriptBase).href;
+    document.body.appendChild(scrollScript);
+  }
+
   const before = [
     { href: 'arabic.html', icon: 'home', label: 'Home' },
     { href: 'glossary.html', icon: 'menu_book', label: 'Glossary' }
@@ -94,15 +103,23 @@
         font:700 .65rem/1.1 "Noto Sans",system-ui,sans-serif;
       }
       [data-pill-nav] .fursa-settings-coming-soon small {font-size:.5rem;font-weight:500;white-space:nowrap;}
-      /* Center Study button: solid, fully rounded, so it reads as an action rather than a page. */
-      [data-pill-nav] .study-fab {
+      /* Center Study button: solid, fully rounded. Selectors are strong enough to beat the page's generic
+         ".nav button:hover" rule, which otherwise turned it dark on hover/tap while keeping the dark label. */
+      [data-pill-nav] .nav .navin button.study-fab,
+      [data-pill-nav] .nav .navin button.study-fab:hover,
+      [data-pill-nav] .nav .navin button.study-fab:focus,
+      [data-pill-nav] .nav .navin button.study-fab:active {
+        background:var(--sf-bg);color:var(--sf-fg);opacity:1;
+      }
+      [data-pill-nav] .nav .navin button.study-fab {
         display:grid;place-items:center;gap:3px;min-height:52px;margin:0 3px;padding:3px 4px;
-        border:0;border-radius:999px;background:var(--sf-bg);color:var(--sf-fg);opacity:1;
+        border:0;border-radius:999px;
         font:700 .68rem/1.1 "Noto Sans","Noto Sans Arabic",system-ui,sans-serif;cursor:pointer;
         box-shadow:0 2px 8px rgb(0 0 0 / .28);
+        -webkit-tap-highlight-color:transparent;
       }
-      [data-pill-nav] .study-fab:hover { filter:brightness(1.06); }
-      [data-pill-nav] .study-fab:focus-visible { outline:3px solid var(--sf-bg);outline-offset:3px; }
+      [data-pill-nav] .nav .navin button.study-fab:hover { filter:brightness(1.06); }
+      [data-pill-nav] .nav .navin button.study-fab:focus-visible { outline:3px solid var(--sf-bg);outline-offset:3px; }
       [data-pill-nav] .study-fab .pn-icon { transition:transform 260ms ease; }
       [data-pill-nav] .study-fab[aria-expanded=true] .pn-icon { transform:rotate(90deg); }
 
