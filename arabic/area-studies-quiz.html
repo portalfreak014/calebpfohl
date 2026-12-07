@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area-studies.css">
+  <link rel="stylesheet" href="area-studies.css?v=2">
 </head>
 <body>
   <main class="app">
@@ -24,108 +24,116 @@
 
     <a class="back" href="area-studies.html"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>All quizzes</a>
     <h1 id="title">Quiz</h1>
-    <div class="card" id="quiz" aria-live="polite"></div>
+    <div class="card" id="quiz" aria-live="polite">Loading...</div>
   </main>
 
   <div data-hamburger-menu></div>
   <div data-pill-nav></div>
 
-  <script src="area-studies-data.js"></script>
+  <script src="area-studies-data.js?v=2"></script>
   <script>
-    const params = new URLSearchParams(location.search);
-    const modId = params.get('module') || 'all';
-    const nParam = params.get('n') || 'all';
-    const D = window.AS2;
-    const box = document.getElementById('quiz');
-    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const norm = s => String(s).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
-    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var modId = params.get('module') || 'all';
+      var nParam = params.get('n') || 'all';
+      var D = window.AS2;
+      var box = document.getElementById('quiz');
+      if (!Array.isArray(D)) {
+        box.textContent = 'Questions failed to load. Hard refresh the page (Ctrl+Shift+R or Cmd+Shift+R).';
+        return;
+      }
+      function fix(s) { return String(s).replace(/\\u([0-9a-fA-F]{4})/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); }); }
+      function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+      function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, ''); }
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 
-    const mods = modId === 'all' ? D : D.filter(m => m.id === modId);
-    document.getElementById('title').textContent = modId === 'all' ? 'General quiz' : (mods[0] ? mods[0].n + ': ' + mods[0].t : 'Quiz');
+      var mods = modId === 'all' ? D : D.filter(function (m) { return m.id === modId; });
+      document.getElementById('title').textContent = modId === 'all' ? 'General quiz' : (mods[0] ? mods[0].n + ': ' + mods[0].t : 'Quiz');
 
-    function build() {
-      const mc = [], fb = [];
-      mods.forEach(m => {
-        m.mc.forEach(x => mc.push({ t: 'mc', m: m.n, q: x[0], a: x[1], o: x.slice(1) }));
-        m.fb.forEach(x => fb.push({ t: 'fb', m: m.n, q: x[0], a: x[1], ok: x[2] }));
-      });
-      if (nParam === 'all') return shuffle(mc.concat(fb));
-      const total = Math.min(parseInt(nParam, 10) || 5, mc.length + fb.length);
-      const nf = Math.min(Math.round(total * 0.2), fb.length);
-      return shuffle(shuffle(fb).slice(0, nf).concat(shuffle(mc).slice(0, total - nf)));
-    }
-
-    let qs, i, score, missed;
-
-    function start() {
-      qs = build(); i = 0; score = 0; missed = [];
-      if (!qs.length) { box.textContent = 'No questions found for this module.'; return; }
-      show();
-    }
-
-    function header(q) {
-      const meta = el('div', 'meta');
-      meta.append(el('span', '', 'Question ' + (i + 1) + ' of ' + qs.length), el('span', 'badge', q.t === 'fb' ? 'Fill in the blank' : q.m));
-      const prog = el('div', 'prog'); const bar = el('i'); bar.style.width = (i / qs.length * 100) + '%'; prog.append(bar);
-      return [meta, prog];
-    }
-
-    function finish(q, correct, fbEl) {
-      if (correct) score++; else missed.push(q);
-      fbEl.className = 'fb ' + (correct ? 'ok' : 'bad');
-      fbEl.textContent = correct ? 'Correct' : 'Answer: ' + q.a;
-      const next = el('button', 'btn next', i + 1 < qs.length ? 'Next' : 'See results');
-      next.addEventListener('click', () => { i++; i < qs.length ? show() : results(); });
-      box.append(next); next.focus();
-    }
-
-    function show() {
-      const q = qs[i];
-      box.replaceChildren(...header(q), el('p', 'q', q.q));
-      const fbEl = el('p', 'fb');
-      if (q.t === 'mc') {
-        const wrap = el('div', 'opts');
-        shuffle(q.o).forEach(o => {
-          const b = el('button', 'opt', o); b.type = 'button';
-          b.addEventListener('click', () => {
-            wrap.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.a) x.classList.add('ok'); });
-            if (o !== q.a) b.classList.add('bad');
-            finish(q, o === q.a, fbEl);
-          });
-          wrap.append(b);
+      function build() {
+        var mc = [], fb = [];
+        mods.forEach(function (m) {
+          m.mc.forEach(function (x) { var o = x.map(fix); mc.push({ t: 'mc', m: m.n, q: o[0], a: o[1], o: o.slice(1) }); });
+          m.fb.forEach(function (x) { fb.push({ t: 'fb', m: m.n, q: fix(x[0]), a: fix(x[1]), ok: x[2] }); });
         });
-        box.append(wrap, fbEl);
-      } else {
-        const row = el('div', 'fill'); const inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.setAttribute('aria-label', 'Your answer');
-        const chk = el('button', 'btn', 'Check'); chk.type = 'button';
-        const go = () => {
-          if (!inp.value.trim()) return;
-          inp.disabled = true; chk.disabled = true;
-          finish(q, q.ok.some(a => norm(a) === norm(inp.value)), fbEl);
-        };
-        chk.addEventListener('click', go);
-        inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-        row.append(inp, chk); box.append(row, fbEl); inp.focus();
+        if (nParam === 'all') return shuffle(mc.concat(fb));
+        var total = Math.min(parseInt(nParam, 10) || 5, mc.length + fb.length);
+        var nf = Math.min(Math.round(total * 0.2), fb.length);
+        return shuffle(shuffle(fb).slice(0, nf).concat(shuffle(mc).slice(0, total - nf)));
       }
-    }
 
-    function results() {
-      const pct = Math.round(score / qs.length * 100);
-      box.replaceChildren(el('div', 'meta', 'Results'), el('p', 'score', score + ' / ' + qs.length + ' (' + pct + '%)'));
-      if (missed.length) {
-        box.append(el('p', 'm', 'Review these:'));
-        const ul = el('ul', 'miss');
-        missed.forEach(q => ul.append(el('li', '', q.q + ' \u2192 ' + q.a)));
-        box.append(ul);
+      var qs, i, score, missed;
+
+      function start() {
+        qs = build(); i = 0; score = 0; missed = [];
+        if (!qs.length) { box.textContent = 'No questions found for this module.'; return; }
+        show();
       }
-      const acts = el('div', 'acts'); acts.style.marginTop = '18px';
-      const again = el('button', 'btn', 'Try again'); again.type = 'button'; again.addEventListener('click', start);
-      const back = el('a', 'btn alt', 'All quizzes'); back.href = 'area-studies.html';
-      acts.append(again, back); box.append(acts);
-    }
 
-    start();
+      function header(q) {
+        var meta = el('div', 'meta');
+        meta.append(el('span', '', 'Question ' + (i + 1) + ' of ' + qs.length), el('span', 'badge', q.t === 'fb' ? 'Fill in the blank' : q.m));
+        var prog = el('div', 'prog'); var bar = el('i'); bar.style.width = (i / qs.length * 100) + '%'; prog.append(bar);
+        return [meta, prog];
+      }
+
+      function finish(q, correct, fbEl) {
+        if (correct) score++; else missed.push(q);
+        fbEl.className = 'fb ' + (correct ? 'ok' : 'bad');
+        fbEl.textContent = correct ? 'Correct' : 'Answer: ' + q.a;
+        var next = el('button', 'btn next', i + 1 < qs.length ? 'Next' : 'See results');
+        next.addEventListener('click', function () { i++; if (i < qs.length) show(); else results(); });
+        box.append(next); next.focus();
+      }
+
+      function show() {
+        var q = qs[i];
+        var head = header(q);
+        box.replaceChildren(head[0], head[1], el('p', 'q', q.q));
+        var fbEl = el('p', 'fb');
+        if (q.t === 'mc') {
+          var wrap = el('div', 'opts');
+          shuffle(q.o).forEach(function (o) {
+            var b = el('button', 'opt', o); b.type = 'button';
+            b.addEventListener('click', function () {
+              wrap.querySelectorAll('button').forEach(function (x) { x.disabled = true; if (x.textContent === q.a) x.classList.add('ok'); });
+              if (o !== q.a) b.classList.add('bad');
+              finish(q, o === q.a, fbEl);
+            });
+            wrap.append(b);
+          });
+          box.append(wrap, fbEl);
+        } else {
+          var row = el('div', 'fill'); var inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.setAttribute('aria-label', 'Your answer');
+          var chk = el('button', 'btn', 'Check'); chk.type = 'button';
+          var go = function () {
+            if (!inp.value.trim()) return;
+            inp.disabled = true; chk.disabled = true;
+            finish(q, q.ok.some(function (a) { return norm(a) === norm(inp.value); }), fbEl);
+          };
+          chk.addEventListener('click', go);
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+          row.append(inp, chk); box.append(row, fbEl); inp.focus();
+        }
+      }
+
+      function results() {
+        var pct = Math.round(score / qs.length * 100);
+        box.replaceChildren(el('div', 'meta', 'Results'), el('p', 'score', score + ' / ' + qs.length + ' (' + pct + '%)'));
+        if (missed.length) {
+          box.append(el('p', 'm', 'Review these:'));
+          var ul = el('ul', 'miss');
+          missed.forEach(function (q) { ul.append(el('li', '', q.q + ' \u2192 ' + q.a)); });
+          box.append(ul);
+        }
+        var acts = el('div', 'acts'); acts.style.marginTop = '18px';
+        var again = el('button', 'btn', 'Try again'); again.type = 'button'; again.addEventListener('click', start);
+        var back = el('a', 'btn alt', 'All quizzes'); back.href = 'area-studies.html';
+        acts.append(again, back); box.append(acts);
+      }
+
+      start();
+    })();
   </script>
   <script src="hamburger-menu.js"></script>
   <script type="module" src="./firebase-auth.js"></script>
