@@ -2,8 +2,11 @@
   'use strict';
   // Quiz page only: no credits/disclaimer footer for now (footer.js only fills elements that still exist).
   if (/area-studies-quiz/.test(location.pathname)) document.querySelectorAll('[data-study-footer]').forEach(host => host.remove());
-  // Module list page: Learn pills and study-guide popup.
-  if (document.getElementById('mods')) import('./area-studies-learn.js').catch(() => {});
+  // Module list page: Learn pills, study-guide popup and its Arabic word lists.
+  if (document.getElementById('mods')) {
+    import('./area-studies-learn.js').catch(() => {});
+    import('./area-studies-words.js').catch(() => {});
+  }
 
   const D = window.AS2;
   if (!Array.isArray(D) || window.__as2Options) return;
