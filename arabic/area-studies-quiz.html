@@ -119,8 +119,11 @@
       fbEl.className = 'fb ' + (correct ? 'ok' : 'bad');
       fbEl.textContent = correct ? 'Correct' : 'Answer: ' + tr(q.a);
       const next = el('button', 'btn next', i + 1 < qs.length ? 'Next' : 'See results');
+      next.type = 'button';
       next.addEventListener('click', () => { i++; i < qs.length ? show() : results(); });
-      box.append(next); next.focus();
+      box.append(next);
+      // Defer focus so the Enter keypress that submitted the answer cannot also click Next
+      setTimeout(() => next.focus(), 150);
     }
 
     function show() {
@@ -142,13 +145,15 @@
       } else {
         const row = el('div', 'fill'); const inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.setAttribute('aria-label', 'Your answer');
         const chk = el('button', 'btn', 'Check'); chk.type = 'button';
+        let done = false;
         const go = () => {
-          if (!inp.value.trim()) return;
-          inp.disabled = true; chk.disabled = true;
+          if (done || !inp.value.trim()) return;
+          done = true;
+          inp.readOnly = true; chk.disabled = true;
           finish(q, q.ok.some(a => matches(inp.value, a)), fbEl);
         };
         chk.addEventListener('click', go);
-        inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) go(); } });
         row.append(inp, chk); box.append(row, fbEl); inp.focus();
       }
     }
