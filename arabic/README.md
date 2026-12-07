@@ -1,6 +1,6 @@
 # Arabic study application — Fursa rebrand in progress
 
-Independent Arabic-learning tools and reference materials. This is an unofficial project, not affiliated with, endorsed by, or officially connected to DLIFLC, UAD, or the U.S. Department of Defense.
+Independent Arabic-learning tools and reference materials. This is an unofficial project, not affiliated with, endorsed by, or officially connected to DLIFLC, UAD, or the U.S. Department of War.
 
 ## Start here
 
