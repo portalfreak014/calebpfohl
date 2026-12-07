@@ -1,21 +1,34 @@
 (function () {
-  if (!('speechSynthesis' in window)) return;
+  var voiceReady = import('./tts-voice.js').catch(function () {});
+  var hasSynth = 'speechSynthesis' in window;
 
   var voice = null;
   function pickVoice() {
+    if (!hasSynth) return;
     voice = speechSynthesis.getVoices().find(function (v) { return /^ar(-|_|$)/i.test(v.lang); }) || null;
   }
-  pickVoice();
-  speechSynthesis.addEventListener('voiceschanged', pickVoice);
+  if (hasSynth) {
+    pickVoice();
+    speechSynthesis.addEventListener('voiceschanged', pickVoice);
+  }
 
-  function speak(text) {
-    if (!text) return;
+  function legacySpeak(text) {
+    if (!hasSynth) return;
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'ar-SA';
     if (voice) u.voice = voice;
     u.rate = 0.85;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
+  }
+  // Uses the shared voice helper (remembered voice, retry, install help); falls back to the basic path.
+  function speak(text) {
+    if (!text) return;
+    if (window.FursaVoice) { window.FursaVoice.speak(text); return; }
+    voiceReady.then(function () {
+      if (window.FursaVoice) window.FursaVoice.speak(text);
+      else legacySpeak(text);
+    });
   }
   function clean(text) { return String(text || '').trim().replace(/\s*\/\s*/g, '، '); }
 
@@ -58,7 +71,7 @@
     }).observe(term, { childList: true, characterData: true, subtree: true });
 
     var back = document.getElementById('back-to-sets');
-    if (back) back.addEventListener('click', function () { speechSynthesis.cancel(); });
+    if (back) back.addEventListener('click', function () { if (hasSynth) speechSynthesis.cancel(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

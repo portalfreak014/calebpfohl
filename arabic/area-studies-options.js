@@ -20,12 +20,24 @@
     'Which Gulf approach is common in diversifying away from oil?'
   ]);
 
+  const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
   D.forEach(m => {
     m.mc = m.mc.filter(x => !REPEATS.has(x[0]));
     if (fillOn) {
-      // With fill-in on, drop multiple-choice questions whose answer is the same as a fill-in answer.
-      const answers = new Set(m.fb.map(x => String(x[1]).toLowerCase()));
-      m.mc = m.mc.filter(x => !answers.has(String(x[1]).toLowerCase()));
+      // With fill-in on, drop any multiple-choice question that asks about a fill-in answer:
+      // the fill-in answer (or an accepted variant) appears as a whole word in its question or correct answer.
+      const patterns = [];
+      m.fb.forEach(x => {
+        new Set([x[1]].concat(x[2] || [])).forEach(a => {
+          const term = String(a).trim().toLowerCase();
+          if (term.length >= 3 || /^\d+$/.test(term)) patterns.push(new RegExp('(^|[^a-z0-9])' + escapeRe(term) + '($|[^a-z0-9])'));
+        });
+      });
+      m.mc = m.mc.filter(x => {
+        const text = (String(x[0]) + ' ' + String(x[1])).toLowerCase();
+        return !patterns.some(p => p.test(text));
+      });
     } else {
       m.fb = [];
     }

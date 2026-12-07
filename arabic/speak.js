@@ -1,5 +1,5 @@
 (function () {
-  import('./book-notes.js').catch(function () {});
+  var voiceReady = import('./tts-voice.js').catch(function () {});
   function initReturn() {
     var back = new URLSearchParams(location.search).get('return');
     if (!back || !/^glossary\.html(#[A-Za-z0-9_-]+)?$/.test(back)) return;
@@ -13,15 +13,17 @@
   }
   initReturn();
 
-  if (!('speechSynthesis' in window)) return;
-
+  var hasSynth = 'speechSynthesis' in window;
   var arabicVoice = null;
   function pickVoice() {
+    if (!hasSynth) return;
     var voices = speechSynthesis.getVoices();
     arabicVoice = voices.find(function (v) { return /^ar(-|_|$)/i.test(v.lang); }) || null;
   }
-  pickVoice();
-  speechSynthesis.addEventListener('voiceschanged', pickVoice);
+  if (hasSynth) {
+    pickVoice();
+    speechSynthesis.addEventListener('voiceschanged', pickVoice);
+  }
 
   function requestPlaybackSession() {
     try {
@@ -33,14 +35,24 @@
     }
   }
 
-  function speak(text) {
+  function legacySpeak(text) {
+    if (!hasSynth) return;
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'ar-SA';
     if (arabicVoice) u.voice = arabicVoice;
     u.rate = 0.85;
     speechSynthesis.cancel();
-    requestPlaybackSession();
     speechSynthesis.speak(u);
+  }
+
+  // Uses the shared voice helper (remembered voice, retry, install help); falls back to the basic path.
+  function speak(text) {
+    requestPlaybackSession();
+    if (window.FursaVoice) { window.FursaVoice.speak(text); return; }
+    voiceReady.then(function () {
+      if (window.FursaVoice) window.FursaVoice.speak(text);
+      else legacySpeak(text);
+    });
   }
   function clean(text) { return String(text || '').trim().replace(/\s*\/\s*/g, '، '); }
 
