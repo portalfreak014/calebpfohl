@@ -1,5 +1,12 @@
 (() => {
   'use strict';
+  // The home page loads the icon font with its variable axes (FILL, wght, GRAD, opsz), and the nav styling asks for them.
+  // flashcards.html loads the bare font, so match the home page's request here.
+  const fontLink = [...document.querySelectorAll('link[href*="fonts.googleapis.com"]')].find(link => /Material\+Symbols\+Rounded/.test(link.href));
+  if (fontLink && !/FILL/.test(fontLink.href)) {
+    fontLink.href = fontLink.href.replace('family=Material+Symbols+Rounded', 'family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+  }
+
   const root = document.querySelector('[data-pill-nav]');
   const overlay = document.getElementById('deck-overlay');
   if (!root || !overlay) return;
