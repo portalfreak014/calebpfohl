@@ -1,0 +1,67 @@
+name: Extract Anki audio
+
+# Runs in GitHub's cloud, so nothing needs to be installed locally.
+# Option A: upload your .apkg to the repo as anki/deck.apkg (any name ending in .apkg inside anki/) and this runs on its own.
+# Option B: Actions tab > "Extract Anki audio" > Run workflow, and paste a download link to the .apkg
+#           (Google Drive "anyone with the link", Dropbox with ?dl=1, etc.). Use this for files too big to upload.
+# Export from Anki with: File > Export > Anki Deck Package (.apkg), include media, tick "Support older Anki versions".
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Optional download link to the .apkg (leave blank to use anki/*.apkg in the repo)'
+        required: false
+        default: ''
+  push:
+    paths:
+      - 'anki/*.apkg'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ffmpeg and gdown
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install gdown
+
+      - name: Get the deck
+        env:
+          DECK_URL: ${{ github.event.inputs.url }}
+        run: |
+          mkdir -p work
+          if [ -n "$DECK_URL" ]; then
+            case "$DECK_URL" in
+              *drive.google.com*) gdown --fuzzy "$DECK_URL" -O work/deck.apkg ;;
+              *) curl -L --fail "$DECK_URL" -o work/deck.apkg ;;
+            esac
+          else
+            cp "$(ls anki/*.apkg | head -n 1)" work/deck.apkg
+          fi
+          ls -l work/deck.apkg
+
+      - name: Extract words and audio
+        run: python scripts/anki-audio-extract.py work/deck.apkg --out arabic/audio/anki --bitrate 40k
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arabic/audio/anki
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Add Anki audio and index"
+            git push
+          fi
