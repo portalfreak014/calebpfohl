@@ -332,6 +332,43 @@
 
     .soon .chapters { opacity:.62; }
 
+    .grp {
+      border:1px solid var(--ov);
+      border-radius:var(--r);
+      background:var(--s);
+    }
+
+    .grp > summary {
+      display:grid;
+      grid-template-columns:44px minmax(0,1fr) auto;
+      align-items:center;
+      gap:12px;
+      min-height:78px;
+      padding:14px;
+      cursor:pointer;
+      list-style:none;
+      border-radius:var(--r);
+    }
+
+    .grp > summary::-webkit-details-marker { display:none; }
+
+    .grp[open] > summary {
+      border-bottom-left-radius:0;
+      border-bottom-right-radius:0;
+      background:var(--sl);
+    }
+
+    .grp[open] > summary .chev { transform:rotate(180deg); }
+
+    .grp-body { padding:14px; }
+
+    .grp-body .units { margin:0; }
+
+    .chapter.disabled {
+      opacity:.55;
+      pointer-events:none;
+    }
+
     .drawer-backdrop {
       position:fixed;
       inset:0;
@@ -576,11 +613,50 @@
     </section>
 
     <section class="section">
-      <div class="heading">
-        <h2>Units</h2>
-        <p class="hint">10 course units</p>
-      </div>
-      <div class="units" id="units"></div>
+      <details class="grp" id="chapter-quizzes-group">
+        <summary>
+          <span class="uicon material-symbols-rounded" aria-hidden="true">quiz</span>
+          <span>
+            <span class="utitle">Chapter Quizzes</span>
+            <span class="umeta">10 course units</span>
+          </span>
+          <span class="material-symbols-rounded chev" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="grp-body">
+          <div class="units" id="units"></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="section">
+      <details class="grp" id="area-studies-group">
+        <summary>
+          <span class="uicon material-symbols-rounded" aria-hidden="true">public</span>
+          <span>
+            <span class="utitle">Area Studies</span>
+            <span class="umeta">2 courses</span>
+          </span>
+          <span class="material-symbols-rounded chev" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="chapters">
+          <div class="chapter disabled" aria-disabled="true">
+            <span class="num">1</span>
+            <span>
+              <span class="ctitle">Area Studies 1</span>
+              <span class="cmeta">Coming soon</span>
+            </span>
+            <span class="pill">Soon</span>
+          </div>
+          <a class="chapter" href="area-studies.html">
+            <span class="num">2</span>
+            <span>
+              <span class="ctitle">Area Studies 2</span>
+              <span class="cmeta">Module quizzes</span>
+            </span>
+            <span class="status">Open</span>
+          </a>
+        </div>
+      </details>
     </section>
     <footer style="margin-top:34px;padding-top:18px;border-top:1px solid var(--ov);color:var(--v);font-size:.75rem;line-height:1.6;text-align:center;">
       <p style="margin:0 0 8px;">Created by Caleb Pfohl with Perplexity Pro. Design inspired by Google's Material Design 3.</p>
@@ -590,81 +666,6 @@
 
   <div data-hamburger-menu></div>
   <div data-pill-nav></div>
-
-  <!-- <div class="drawer-backdrop" id="drawer-backdrop"></div>
-
-  <aside class="drawer" id="drawer" aria-label="Main menu" aria-hidden="true">
-    <div class="drawer-head">
-      <strong>Menu</strong>
-      <button class="icon" id="close-menu-button" type="button" aria-label="Close menu">
-        <span class="material-symbols-rounded" aria-hidden="true">close</span>
-      </button>
-    </div>
-
-    <div class="drawer-links">
-      <a href="arabic.html">
-    <span class="material-symbols-rounded" aria-hidden="true">home</span>
-        Home
-      </a>
-    
-      <a href="glossary.html">
-        <span class="material-symbols-rounded" aria-hidden="true">menu_book</span>
-        Glossary
-      </a>
-    
-      <a href="flashcards.html">
-        <span class="material-symbols-rounded" aria-hidden="true">style</span>
-        Flashcards
-      </a>
-    
-      <a href="match.html">
-        <span class="material-symbols-rounded" aria-hidden="true">extension</span>
-        Match
-      </a>
-      <a href="roots.html">
-        <span class="material-symbols-rounded" aria-hidden="true">account_tree</span>
-        Freya's Root Chart
-      </a>
-
-      <button id="progress-menu-button" type="button">
-        <span class="material-symbols-rounded" aria-hidden="true">bar_chart</span>
-        Progress
-      </button>
-
-      <a href="docs.html" aria-current="page">
-  <span class="material-symbols-rounded" aria-hidden="true">description</span>
-  Docs
-      </a>
-
-      <div id="firebase-auth"></div>
-    </div>
-    </aside>
-
-  <nav class="nav" aria-label="Primary navigation">
-    <div class="navin">
-      <a class="active" href="arabic.html" aria-current="page">
-        <span class="material-symbols-rounded" aria-hidden="true">home</span>
-        Home
-      </a>
-    
-      <a href="glossary.html">
-        <span class="material-symbols-rounded" aria-hidden="true">menu_book</span>
-        Glossary
-      </a>
-
-      <a href="flashcards.html">
-        <span class="material-symbols-rounded" aria-hidden="true">style</span>
-        Flashcards
-      </a>
-
-      <a href="match.html">
-        <span class="material-symbols-rounded" aria-hidden="true">extension</span>
-        Match
-      </a>
-    </div>
-  </nav>
-
-  -->
 
   <script src="data/units-manifest.js"></script>
   <script src="progress-store.js"></script>
