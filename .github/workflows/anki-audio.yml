@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: 'Optional download link to the .apkg (leave blank to use anki/*.apkg in the repo)'
+        description: 'Download link to the .apkg (clear it to use anki/*.apkg in the repo instead)'
         required: false
-        default: ''
+        default: 'https://drive.google.com/file/d/1Eo0d_9rypYBqr70zPFaBZOfvrrNba8Jq/view?usp=sharing'
   push:
     paths:
       - 'anki/*.apkg'
@@ -34,7 +34,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          pip install gdown
+          pip install --upgrade gdown
 
       - name: Get the deck
         env:
@@ -43,7 +43,12 @@ jobs:
           mkdir -p work
           if [ -n "$DECK_URL" ]; then
             case "$DECK_URL" in
-              *drive.google.com*) gdown --fuzzy "$DECK_URL" -O work/deck.apkg ;;
+              *drive.google.com*)
+                FILE_ID="$(echo "$DECK_URL" | sed -n 's#.*/d/\([^/?]*\).*#\1#p')"
+                if [ -z "$FILE_ID" ]; then FILE_ID="$(echo "$DECK_URL" | sed -n 's#.*[?&]id=\([^&]*\).*#\1#p')"; fi
+                echo "Drive file id: $FILE_ID"
+                gdown "$FILE_ID" -O work/deck.apkg
+                ;;
               *) curl -L --fail "$DECK_URL" -o work/deck.apkg ;;
             esac
           else
