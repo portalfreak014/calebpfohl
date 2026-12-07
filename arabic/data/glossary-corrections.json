@@ -87,16 +87,6 @@
     },
     {
       "unit": 7,
-      "chapter": 31,
-      "arabic": "مَشَى / يمشِى / مَشْى",
-      "book": "to go together",
-      "en": "to walk",
-      "note": "مشى is the ordinary verb for walking.",
-      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
-      "reportedBy": "Glossary review"
-    },
-    {
-      "unit": 7,
       "chapter": 32,
       "arabic": "احْتَجَّ / يَحْتَجُّ / احْتِجاج",
       "book": "symbolic",
