@@ -41,6 +41,33 @@
     const norm = s => String(s).toLowerCase().replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
+    // Edit distance counting insert, delete, replace and adjacent swap as one edit each
+    function editDistance(a, b) {
+      const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) d[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        }
+      }
+      return d[a.length][b.length];
+    }
+
+    // Misspelling tolerance: numbers and 1-4 letter words must be exact (one adjacent swap allowed),
+    // 5-7 letters allow 1 typo, 8+ letters allow 2 typos. Plural/singular -s is also accepted.
+    function matches(input, target) {
+      const a = norm(input), b = norm(target);
+      if (!a) return false;
+      if (a === b || a + 's' === b || a === b + 's') return true;
+      if (/^[0-9]+$/.test(b)) return false;
+      const dist = editDistance(a, b);
+      if (b.length <= 4) return dist === 1 && a.length === b.length && [...a].sort().join('') === [...b].sort().join('');
+      if (b.length <= 7) return dist <= 1;
+      return dist <= 2;
+    }
+
     // Vocabulary terms shown in Arabic script (display only; grading uses the original English strings)
     const AR = {
       'majlis ash-shura':'\u0645\u062c\u0644\u0633 \u0627\u0644\u0634\u0648\u0631\u0649','eid al-fitr':'\u0639\u064a\u062f \u0627\u0644\u0641\u0637\u0631','raqs sharqi':'\u0631\u0642\u0635 \u0634\u0631\u0642\u064a','bab el-mandeb':'\u0628\u0627\u0628 \u0627\u0644\u0645\u0646\u062f\u0628',
@@ -118,7 +145,7 @@
         const go = () => {
           if (!inp.value.trim()) return;
           inp.disabled = true; chk.disabled = true;
-          finish(q, q.ok.some(a => norm(a) === norm(inp.value)), fbEl);
+          finish(q, q.ok.some(a => matches(inp.value, a)), fbEl);
         };
         chk.addEventListener('click', go);
         inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
