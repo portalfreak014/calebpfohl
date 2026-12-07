@@ -10,7 +10,9 @@
     document.head.appendChild(fontLink);
   }
 
-  const page = location.pathname.split('/').pop() || 'arabic.html';
+  // Works whether the page is served as arabic.html or as the extensionless /arabic URL.
+  const page = (location.pathname.split('/').pop() || 'arabic').replace(/\.html$/, '') + '.html';
+  const onHome = page === 'arabic.html';
   const before = [
     { href: 'arabic.html', icon: 'home', label: 'Home' },
     { href: 'glossary.html', icon: 'menu_book', label: 'Glossary' }
@@ -20,7 +22,7 @@
   ];
   // Center button: fans out three study modes (left, top, right).
   const studyItems = [
-    { slot: 'left', href: page === 'arabic.html' ? '#chapter-quizzes' : 'arabic.html#chapter-quizzes', icon: 'quiz', label: 'Chapter Quizzes' },
+    { slot: 'left', href: onHome ? '#chapter-quizzes' : 'arabic.html#chapter-quizzes', icon: 'quiz', label: 'Chapter Quizzes' },
     { slot: 'top', href: 'flashcards.html', icon: 'style', label: 'Flashcards', page: 'flashcards.html' },
     { slot: 'right', href: 'area-studies.html', icon: 'public', label: 'Area Studies', page: 'area-studies.html' }
   ];
@@ -185,7 +187,20 @@
 
   fab.addEventListener('click', () => setMenu(!menuOpen()));
   scrim.addEventListener('click', () => setMenu(false));
-  menu.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+  menu.addEventListener('click', event => {
+    const item = event.target.closest('a');
+    if (!item) return;
+    // Already on the home page: no reload, just open the quizzes and scroll to them.
+    if (onHome && item.dataset.slot === 'left') {
+      event.preventDefault();
+      const section = document.getElementById('chapter-quizzes');
+      const group = document.getElementById('chapter-quizzes-group');
+      if (group && !group.open && !window.__umbrellaAccordion) group.open = true;
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try { history.replaceState(null, '', '#chapter-quizzes'); } catch (e) {}
+    }
+    setMenu(false);
+  });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && menuOpen()) { event.stopPropagation(); setMenu(false, { restoreFocus: true }); }
   }, true);
@@ -269,7 +284,7 @@
   syncNavigation();
 
   // Arriving from another page with #chapter-quizzes: open that section on the home page.
-  if (page === 'arabic.html' && location.hash === '#chapter-quizzes') {
+  if (onHome && location.hash === '#chapter-quizzes') {
     const open = () => {
       const group = document.getElementById('chapter-quizzes-group');
       if (group && !group.open) group.open = true;

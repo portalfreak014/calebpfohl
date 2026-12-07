@@ -3,7 +3,7 @@
   // so icon names (close, style, groups, volume_up) showed up as text. Define it once here.
   var iconStyle = document.createElement('style');
   iconStyle.textContent =
-    '.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;overflow:hidden;}';
+    '.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;}';
   document.head.appendChild(iconStyle);
 
   var voiceReady = import('./tts-voice.js').catch(function () {});
@@ -45,7 +45,19 @@
     try { return localStorage.getItem(DIR_KEY) === 'en-to-ar' ? 'en-to-ar' : 'ar-to-en'; } catch (e) { return 'ar-to-en'; }
   }
 
+  // Close (X) button belongs in the top right for easy thumb reach.
+  function moveCloseButton() {
+    var bar = document.querySelector('.topbar');
+    if (!bar) return;
+    var close = bar.querySelector('a.icon-button');
+    var spacer = bar.querySelector(':scope > span');
+    if (!close || !spacer || bar.lastElementChild === close) return;
+    bar.insertBefore(spacer, bar.firstElementChild);
+    bar.appendChild(close);
+  }
+
   function init() {
+    moveCloseButton();
     var term = document.getElementById('arabic-term');
     var english = document.getElementById('english-meaning');
     var overlay = document.getElementById('deck-overlay');
