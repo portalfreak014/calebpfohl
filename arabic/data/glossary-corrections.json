@@ -1,0 +1,19 @@
+{
+  "_readme": "Overlay on the book-derived glossary Markdown. The Markdown files stay exactly as printed in the book. At build time, scripts/prepare-glossary-corrections.mjs swaps in the corrected English below, and arabic/book-notes.js shows an (i) note with the original book wording and the source of the correction. 'arabic' must match the Arabic cell in the glossary file exactly; 'book' is the book's English as recorded there.",
+  "corrections": [
+    {
+      "unit": 10,
+      "chapter": 48,
+      "arabic": "شجب / يشجب / شجب",
+      "book": "to grieve",
+      "en": "to condemn, censure",
+      "note": "In modern usage this verb means to condemn or denounce. \"To grieve\" is the older classical sense.",
+      "sources": [
+        { "label": "Almaany English-Arabic dictionary", "url": "https://www.almaany.com/en/dict/ar-en/%D8%B4%D8%AC%D8%A8/" },
+        { "label": "Cambridge Dictionary (condemn)", "url": "https://dictionary.cambridge.org/dictionary/english-arabic/condemn" },
+        { "label": "Lane's Lexicon (classical sense)", "url": "https://www.laneslexicon.com/word/%D8%B4%D8%AC%D8%A8" }
+      ],
+      "reportedBy": "A classmate, via the Memrise course"
+    }
+  ]
+}
