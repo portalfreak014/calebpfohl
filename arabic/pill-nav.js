@@ -8,8 +8,7 @@
     { href: 'glossary.html', icon: 'menu_book', label: 'Glossary' }
   ];
   const after = [
-    { href: 'match.html', icon: 'extension', label: 'Match' },
-    { href: 'roots.html', icon: 'account_tree', label: 'Roots' }
+    { href: 'match.html', icon: 'extension', label: 'Match' }
   ];
   // Center button: opens a small menu of study modes.
   const studyItems = [
@@ -25,6 +24,9 @@
       ${item.label}
     </a>`;
   };
+
+  // Settings is a placeholder (class name is checked by scripts/prepare-navigation.mjs, which skips its own insert when present).
+  const settings = '<button class="fursa-settings-coming-soon" type="button" disabled aria-label="Settings — coming soon"><span class="material-symbols-rounded" aria-hidden="true">settings</span><span>Settings</span><small>Coming soon</small></button>';
 
   root.innerHTML = `
     <style>
@@ -44,6 +46,13 @@
         grid-template-columns: repeat(5, minmax(0, 1fr));
         align-items: center;
       }
+      [data-pill-nav] .navin .fursa-settings-coming-soon {
+        display:grid;place-items:center;align-content:center;gap:2px;min-width:0;min-height:52px;
+        padding:3px 2px;border:0;border-radius:999px;background:transparent;
+        color:var(--muted,var(--v,#49454f));opacity:.5;cursor:not-allowed;
+        font:700 .65rem/1.1 "Noto Sans",system-ui,sans-serif;
+      }
+      [data-pill-nav] .fursa-settings-coming-soon small {font-size:.5rem;font-weight:500;white-space:nowrap;}
       /* Center Study button: filled primary so it reads as an action, not a page. */
       [data-pill-nav] .study-fab {
         display:grid;place-items:center;gap:3px;min-height:52px;margin:0 4px;padding:3px 4px;
@@ -107,6 +116,7 @@
           Study
         </button>
         ${after.map(link).join('')}
+        ${settings}
       </div>
     </nav>
   `;
