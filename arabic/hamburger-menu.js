@@ -7,6 +7,33 @@
   themeScript.src = new URL('./theme.js', scriptBase).href;
   document.head.appendChild(themeScript);
 
+  // Top-left logo goes to the home page from every page that uses this shared menu.
+  function linkLogoHome() {
+    const homeUrl = new URL('arabic.html', scriptBase).href;
+    const onHome = new URL(location.href).pathname === new URL(homeUrl).pathname;
+    const style = document.createElement('style');
+    style.textContent = '.fursa-home-link{cursor:pointer;-webkit-tap-highlight-color:transparent;}.fursa-home-link:focus-visible{outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}';
+    document.head.appendChild(style);
+    new Set(document.querySelectorAll('.brand-mark, .brand .mark, .fursa-header-mark')).forEach(logo => {
+      if (logo.dataset.homeLink) return;
+      logo.dataset.homeLink = 'true';
+      logo.classList.add('fursa-home-link');
+      logo.removeAttribute('aria-hidden');
+      logo.setAttribute('role', 'link');
+      logo.setAttribute('tabindex', '0');
+      logo.setAttribute('aria-label', 'Home');
+      const go = event => {
+        event.preventDefault();
+        if (onHome) window.scrollTo({ top: 0, behavior: 'smooth' });
+        else location.href = homeUrl;
+      };
+      logo.addEventListener('click', go);
+      logo.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') go(event); });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', linkLogoHome, { once: true });
+  else linkLogoHome();
+
   root.innerHTML = `
     <style>
       [data-pill-nav] .nav {
