@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6750a4">
+  <title>Area Studies 2 | UAD Study Companion (Unofficial)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--p:#6750a4;--pc:#e9ddff;--opc:#21005d;--s:#fffbfe;--sl:#f7f2fa;--sh:#ece6f0;--ink:#1c1b1f;--v:#49454f;--ov:#cac4d0;--r:20px;}
+    *{box-sizing:border-box;}
+    body{margin:0;background:var(--s);color:var(--ink);font-family:"Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+    .material-symbols-rounded{font-family:"Material Symbols Rounded";font-size:23px;line-height:1;font-weight:normal;font-style:normal;white-space:nowrap;}
+    .app{width:min(100%,760px);margin:auto;padding:16px 16px 132px;}
+    .top{display:flex;align-items:center;justify-content:space-between;min-height:56px;}
+    .top a.back{display:inline-flex;align-items:center;gap:6px;color:var(--v);font-weight:700;text-decoration:none;}
+    h1{margin:18px 0 4px;font-size:1.6rem;}
+    .sub{margin:0 0 20px;color:var(--v);font-size:.85rem;}
+    .general{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 16px;margin-bottom:22px;border:1px solid var(--ov);border-radius:var(--r);background:var(--pc);color:var(--opc);text-align:center;text-decoration:none;}
+    .general strong{font-size:1.1rem;}
+    .general small{font-size:.8rem;}
+    .general:hover{filter:brightness(.97);}
+    .label{margin:0 0 10px;color:var(--v);font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;}
+    .mods{display:grid;gap:8px;}
+    .mod{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:10px 12px;border-radius:15px;background:var(--sl);color:inherit;text-decoration:none;}
+    .mod:hover{background:var(--sh);}
+    .num{display:grid;place-items:center;width:44px;height:38px;border-radius:12px;background:var(--pc);color:var(--opc);font-size:.8rem;font-weight:800;}
+    .t{font-weight:700;}
+    .m{display:block;margin-top:2px;color:var(--v);font-size:.77rem;}
+    .go{color:var(--p);font-size:.7rem;font-weight:800;}
+    .as1{opacity:.55;pointer-events:none;}
+    @media(min-width:700px){.mods{grid-template-columns:repeat(2,1fr);}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <a class="back" href="arabic.html"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Home</a>
+    </header>
+
+    <h1>Area Studies 2</h1>
+    <p class="sub">Quizzes by module. Comprehension checks (M5, M8, M12) are not included.</p>
+
+    <a class="general" href="area-studies-quiz.html?module=all">
+      <strong>General quiz</strong>
+      <small>Covers all modules</small>
+    </a>
+
+    <h2 class="label">Module quizzes</h2>
+    <div class="mods" id="mods"></div>
+  </main>
+
+  <div data-hamburger-menu></div>
+  <div data-pill-nav></div>
+
+  <script>
+    const MODULES = [
+      ['m1','M1','Social Institutions','Educational Systems in Arab Countries, Arab Media, Arab Spring and Social Media'],
+      ['m2','M2','Society and Culture: Regional Traditions',''],
+      ['m3','M3','Society and Culture: Social Issues',''],
+      ['m4','M4','Society and Culture: Socio-Linguistic',''],
+      ['m6','M6','Geography: Political',''],
+      ['m7','M7','Geography: Economic','Hubs and Corridors'],
+      ['m9','M9','Science and Technology',''],
+      ['m10','M10','Economy: Overview of the Arab Countries Economic System',''],
+      ['m11','M11','Internal Politics','']
+    ];
+    document.getElementById('mods').innerHTML = MODULES.map(([id,n,title,desc]) => `
+      <a class="mod" href="area-studies-quiz.html?module=${id}">
+        <span class="num">${n}</span>
+        <span><span class="t">${title}</span>${desc ? `<span class="m">${desc}</span>` : ''}</span>
+        <span class="go">Start</span>
+      </a>`).join('');
+  </script>
+  <script src="hamburger-menu.js"></script>
+  <script src="pill-nav.js"></script>
+</body>
+</html>
