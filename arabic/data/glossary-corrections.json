@@ -1,5 +1,5 @@
 {
-  "_readme": "Overlay on the book-derived glossary Markdown. The Markdown files stay exactly as printed in the book. At build time, scripts/prepare-glossary-corrections.mjs swaps in the corrected English below, and arabic/book-notes.js shows an (i) note with the original book wording and the source of the correction. 'arabic' must match the Arabic cell in the glossary file exactly; 'book' is the book's English as recorded there.",
+  "_readme": "Overlay on the book-derived glossary Markdown. The Markdown files stay exactly as printed in the book. At build time, scripts/prepare-glossary-corrections.mjs swaps in the corrected English below, and arabic/book-notes.js shows an (i) note with the original book wording and the source of the correction. 'arabic' must match the Arabic cell in the glossary file (vowel marks are ignored when matching); 'book' is the book's English as recorded there.",
   "corrections": [
     {
       "unit": 10,
@@ -14,6 +14,116 @@
         { "label": "Lane's Lexicon (classical sense)", "url": "https://www.laneslexicon.com/word/%D8%B4%D8%AC%D8%A8" }
       ],
       "reportedBy": "A classmate, via the Memrise course"
+    },
+    {
+      "unit": 1,
+      "chapter": 3,
+      "arabic": "أشقر / شقر - شقراء / شقراوات",
+      "book": "white/blonde (m-f)",
+      "en": "blond(e) (m-f)",
+      "note": "This word means fair-haired or blond(e). \"White\" is not part of its meaning.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 2,
+      "chapter": 7,
+      "arabic": "غَالِبًا",
+      "book": "most likely",
+      "en": "often; most of the time",
+      "note": "Listed here with always and usually, so it is the frequency adverb \"often, mostly\".",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 3,
+      "chapter": 11,
+      "arabic": "لَوْحَة الْمَفَاتِيح / لَوْحَات الْمَفَاتِيح",
+      "book": "light switch(es)",
+      "en": "keyboard(s)",
+      "note": "This phrase is the standard word for a computer keyboard.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 3,
+      "chapter": 11,
+      "arabic": "شَغَف",
+      "book": "anxiousness",
+      "en": "passion; eagerness",
+      "note": "شغف means ardent love or eagerness, not anxiety.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 3,
+      "chapter": 12,
+      "arabic": "رَصِيف / أَرْصِفَة",
+      "book": "curb(s)",
+      "en": "sidewalk(s)",
+      "note": "رصيف is a sidewalk or pavement (also a quay or platform, as in Fisherman's Wharf). The curb is its edge.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 6,
+      "chapter": 26,
+      "arabic": "حياكة",
+      "book": "sewing",
+      "en": "knitting; weaving",
+      "note": "Sewing is خياطة. حياكة is knitting or weaving.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 6,
+      "chapter": 30,
+      "arabic": "ورك",
+      "book": "upper thigh",
+      "en": "hip",
+      "note": "ورك is the hip. The thigh is فخذ, which is listed just above it.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 7,
+      "chapter": 31,
+      "arabic": "مَشَى / يمشِى / مَشْى",
+      "book": "to go together",
+      "en": "to walk",
+      "note": "مشى is the ordinary verb for walking.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 7,
+      "chapter": 32,
+      "arabic": "احْتَجَّ / يَحْتَجُّ / احْتِجاج",
+      "book": "symbolic",
+      "en": "to protest, object",
+      "note": "The same verb is glossed \"to object, protest\" in Chapter 33. \"Symbolic\" looks like a copy error (compare رمزيّ).",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 9,
+      "chapter": 42,
+      "arabic": "محلاة (مياه)",
+      "book": "soft (water)",
+      "en": "desalinated (water)",
+      "note": "مياه محلاة is desalinated water, not soft water.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
+    },
+    {
+      "unit": 9,
+      "chapter": 43,
+      "arabic": "ضراوة",
+      "book": "voracity",
+      "en": "ferocity, fierceness",
+      "note": "ضراوة describes fierceness or intensity, not greed.",
+      "sources": [{ "label": "Standard Arabic-English dictionaries" }],
+      "reportedBy": "Glossary review"
     }
   ]
 }

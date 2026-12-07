@@ -3,7 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 // Applies arabic/data/glossary-corrections.json to the build copy of the glossary Markdown
 // (the committed book-derived files are never edited) and loads book-notes.js on the
 // glossary and quiz pages. Problems are reported as warnings so the site still builds.
-const clean = value => String(value).replace(/\s+/g, ' ').trim();
+// Arabic vowel marks are ignored when matching entries.
+const clean = value => String(value).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/\s+/g, ' ').trim();
 let corrections = [];
 try {
   corrections = JSON.parse(await readFile('arabic/data/glossary-corrections.json', 'utf8')).corrections || [];

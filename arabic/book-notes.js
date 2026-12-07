@@ -2,7 +2,8 @@
   'use strict';
   if (window.__bookNotes) return;
   window.__bookNotes = true;
-  const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
+  // Vowel marks are ignored so entries match however the glossary spells them.
+  const clean = value => String(value || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/\s+/g, ' ').trim();
   const keyOf = (unit, chapter, arabic) => unit + '|' + chapter + '|' + clean(arabic);
   const notes = new Map();
   let counter = 0;
