@@ -1,5 +1,24 @@
 (() => {
   if (window.UADTheme) return;
+  // Keep Arabic on Noto Sans Arabic: hide Arabic text briefly (max 2.5s) until the font is ready,
+  // instead of showing the system fallback font while it loads.
+  {
+    const root = document.documentElement;
+    const fontStyle = document.createElement('style');
+    fontStyle.textContent = 'html.arabic-font-pending [lang="ar"],html.arabic-font-pending [dir="rtl"],html.arabic-font-pending .arabic{visibility:hidden}';
+    document.head.append(fontStyle);
+    if (document.fonts && document.fonts.load) {
+      root.classList.add('arabic-font-pending');
+      const release = () => root.classList.remove('arabic-font-pending');
+      const start = () => {
+        const loads = ['400', '500', '600', '700', '800'].map(weight => document.fonts.load(weight + ' 1em "Noto Sans Arabic"', '\u0641\u0631\u0635\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629'));
+        Promise.race([Promise.allSettled(loads), new Promise(resolve => setTimeout(resolve, 2500))]).then(release);
+      };
+      setTimeout(release, 4000);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+      else start();
+    }
+  }
   const base = document.currentScript.src;
   const faviconSource = new URL('./favicon.js', base).href;
   if (![...document.scripts].some(script => script.src === faviconSource)) {
