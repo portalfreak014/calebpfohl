@@ -34,6 +34,15 @@ function externalLink(url, label) {
   return `<a href='${esc(url)}' target='_blank' rel='noopener noreferrer'>${label}</a>`;
 }
 
+function httpLink(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+  } catch (error) {
+    return null;
+  }
+}
+
 function renderCredit(series) {
   const credit = (series && series.credit) || {};
   const license = (series && series.license) || {};
@@ -48,6 +57,13 @@ function renderCredit(series) {
   }
   if (license.text) parts.push(esc(license.text));
   if (credit.sourceNote) parts.push(esc(credit.sourceNote));
+  const pdfs = (Array.isArray(credit.transcriptLinks) ? credit.transcriptLinks : [])
+    .map(item => {
+      const href = item && httpLink(item.url);
+      return href && item.label ? externalLink(href, esc(item.label)) : '';
+    })
+    .filter(Boolean);
+  if (pdfs.length) parts.push('Transcripts (PDF): ' + pdfs.join(' \u00b7 ') + '.');
   const show = safeUrl(series && series.podbeanShowUrl, 'podbean.com');
   parts.push(show ? 'Hosted on ' + externalLink(show, 'Podbean') + '.' : 'Hosted on Podbean.');
   $('credit').innerHTML = parts.join(' ');
@@ -75,7 +91,13 @@ function cleanWord(word) {
 function normalize(data) {
   let lines = [];
   if (data && Array.isArray(data.lines)) {
-    lines = data.lines.map(line => ({ translation: typeof line.translation === 'string' ? line.translation : '', words: (line.words || []).map(cleanWord).filter(Boolean) }));
+    lines = data.lines.map(line => {
+      let words = Array.isArray(line.words) ? line.words.map(cleanWord).filter(Boolean) : [];
+      if (!words.length && typeof line.text === 'string') {
+        words = line.text.split(/\s+/).filter(Boolean).map(text => ({ text, start: null, end: null }));
+      }
+      return { translation: typeof line.translation === 'string' ? line.translation : '', words };
+    });
   } else if (data && Array.isArray(data.words)) {
     const groups = new Map();
     data.words.forEach((word, index) => {
