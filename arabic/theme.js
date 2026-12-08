@@ -27,14 +27,13 @@
     document.head.appendChild(faviconScript);
   }
   const key = 'uad-theme-guest';
-  const lastKey = 'uad-theme-last';
   const fontKey = 'uad-font';
   const valid = value => value === 'dark' || value === 'light';
   const validFont = value => value === 'system' || value === 'noto';
   const read = name => { try { return localStorage.getItem(name); } catch { return null; } };
   const save = (name, value) => { try { localStorage.setItem(name, value); } catch {} };
   const system = matchMedia('(prefers-color-scheme: dark)');
-  let mode = valid(read(key)) ? read(key) : valid(read(lastKey)) ? read(lastKey) : system.matches ? 'dark' : 'light';
+  let mode = valid(read(key)) ? read(key) : system.matches ? 'dark' : 'light';
   let font = validFont(read(fontKey)) ? read(fontKey) : 'noto';
   let user = null, ready = false, revision = 0, generation = 0;
   let api = null, reference = null, writing = false, queued = null;
@@ -57,7 +56,7 @@
     html[data-theme=dark] .button {color:var(--on-primary);}
     html[data-theme=dark] tbody tr.additional:hover {background:#3c3546;}
     html[data-font=system] body,
-    html[data-font=system] body *:not([class*=material-symbols]) {font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;}
+    html[data-font=system] body *:not([class*=material-symbols]) {font-family:system-ui,-apple-system,sans-serif!important;}
     #uad-theme-toggle {display:inline-grid;place-items:center;flex-shrink:0;width:44px;height:44px;margin-inline-start:auto;margin-inline-end:6px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:50%;background:var(--primary-container,var(--pc,#e9ddff));color:var(--on-primary-container,var(--opc,#21005d));cursor:pointer;font:700 22px/1 system-ui;}
     #uad-theme-toggle:focus-visible {outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}
     #uad-theme-status {position:fixed;left:16px;bottom:160px;z-index:30;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:12px;background:var(--surface-container,var(--sl,#f7f2fa));color:var(--text,var(--ink,#1c1b1f));font:14px/1.4 system-ui;box-shadow:0 2px 12px #0003;}
@@ -72,7 +71,6 @@
   status.setAttribute('role', 'status');
   function apply(value) {
     mode = value;
-    save(lastKey, value);
     document.documentElement.dataset.theme = value;
     document.documentElement.style.colorScheme = value;
     button.textContent = value === 'dark' ? '☀' : '☾';
