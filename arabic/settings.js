@@ -1,0 +1,181 @@
+// Settings panel: font choice and account (log in / log out). Opened from the pill nav and the menu drawer.
+// Loaded by theme.js on every page. The font itself is applied and saved to the account by theme.js.
+(() => {
+  if (window.FursaSettings) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font:16px/1.5 "Noto Sans",system-ui,sans-serif;box-shadow:0 20px 80px #0005;}
+    #fursa-settings-dialog::backdrop {background:#0006;}
+    #fursa-settings-dialog h2 {margin:0 48px 6px 0;font-size:1.35rem;}
+    #fursa-settings-dialog h3 {margin:22px 0 8px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--v,#49454f));}
+    #fursa-settings-dialog p {margin:0 0 8px;overflow-wrap:anywhere;}
+    #fursa-settings-dialog .fs-note {font-size:.82rem;color:var(--muted,var(--v,#49454f));}
+    #fursa-settings-close {position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font:26px system-ui;cursor:pointer;}
+    #fursa-settings-dialog .fs-options {display:grid;gap:8px;}
+    #fursa-settings-dialog .fs-opt {display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:16px;cursor:pointer;}
+    #fursa-settings-dialog .fs-opt:has(input:checked) {border-color:var(--primary,var(--p,#6750a4));box-shadow:inset 0 0 0 1px var(--primary,var(--p,#6750a4));}
+    #fursa-settings-dialog .fs-opt input {width:20px;height:20px;margin:0;accent-color:var(--primary,var(--p,#6750a4));flex-shrink:0;}
+    #fursa-settings-dialog .fs-opt b {display:block;font-size:.95rem;}
+    #fursa-settings-dialog .fs-opt small {display:block;font-size:.78rem;color:var(--muted,var(--v,#49454f));}
+    #fursa-settings-dialog .fs-sample {margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface-container,var(--sl,#f7f2fa));font-size:1.4rem;text-align:center;}
+    #fursa-settings-auth {width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:var(--primary,var(--p,#6750a4));color:var(--on-primary,#fff);font:700 15px system-ui;cursor:pointer;}
+    #fursa-settings-auth:disabled {opacity:.55;cursor:wait;}
+    #fursa-settings-status {min-height:1.5em;font-size:.85rem;}
+    #fursa-settings-dialog button:focus-visible,#fursa-settings-dialog input:focus-visible,[data-settings-open]:focus-visible {outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}
+    [data-pill-nav] .nav button.fursa-settings-btn,[data-pill-nav] .nav button.fursa-unknown-soon {display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:52px;padding:3px 2px;border:0;border-radius:999px;background:transparent;color:var(--muted,var(--v,#49454f));font:700 .65rem/1.1 "Noto Sans",system-ui,sans-serif;cursor:pointer;}
+    [data-pill-nav] .nav button.fursa-settings-btn:hover {background:var(--surface-container,var(--sl,#f7f2fa));}
+    [data-pill-nav] .nav button.fursa-unknown-soon {opacity:.5;cursor:not-allowed;}
+    [data-pill-nav] .nav button.fursa-unknown-soon small {font-size:.5rem;font-weight:500;white-space:nowrap;}
+    [data-pill-nav] .nav button.fursa-unknown-soon svg {width:24px;height:24px;fill:currentColor;}
+  `;
+  document.head.append(style);
+
+  const HELP_ICON = 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z';
+
+  let dialog = null, radios = [], authButton = null, statusEl = null, accountEl = null, whereEl = null, opener = null;
+  let account = null, ready = false, busy = false, failed = false;
+
+  const currentFont = () => (window.UADTheme && window.UADTheme.getFont ? window.UADTheme.getFont() : (document.documentElement.dataset.font || 'noto'));
+  function syncRadios() { const f = currentFont(); radios.forEach(r => { r.checked = r.value === f; }); }
+
+  function renderAccount() {
+    if (!dialog) return;
+    whereEl.textContent = account ? 'Settings are saved to your account.' : 'Settings are saved on this device. Log in to save them to your account.';
+    accountEl.textContent = account ? 'Signed in as ' + (account.email || account.displayName || 'your account') + '.' : 'You are not signed in.';
+    authButton.textContent = busy ? 'Please wait\u2026' : failed ? 'Sign-in unavailable' : !ready ? 'Loading sign-in\u2026' : account ? 'Log out' : 'Log in with Google';
+    authButton.disabled = busy || !ready || failed;
+  }
+
+  function build() {
+    if (dialog) return;
+    dialog = document.createElement('dialog');
+    dialog.id = 'fursa-settings-dialog';
+    dialog.setAttribute('aria-labelledby', 'fursa-settings-title');
+    dialog.innerHTML = `
+      <button id="fursa-settings-close" type="button" aria-label="Close settings">\u00d7</button>
+      <h2 id="fursa-settings-title">Settings</h2>
+      <p class="fs-note" id="fursa-settings-where"></p>
+      <h3>Font</h3>
+      <div class="fs-options" role="radiogroup" aria-label="Font">
+        <label class="fs-opt"><input type="radio" name="fursa-font" value="system"><span><b>Default</b><small>The font your device normally uses</small></span></label>
+        <label class="fs-opt"><input type="radio" name="fursa-font" value="noto"><span><b>Noto Sans Arabic</b><small>Google's Arabic font</small></span></label>
+      </div>
+      <p class="fs-sample" lang="ar" dir="rtl">\u0645\u0631\u062d\u0628\u0627\u064b \u0628\u0643\u0645 \u0641\u064a \u0641\u0631\u0635\u0629</p>
+      <h3>Account</h3>
+      <p id="fursa-settings-account"></p>
+      <button id="fursa-settings-auth" type="button" disabled>Loading sign-in\u2026</button>
+      <p id="fursa-settings-status" role="status" aria-live="polite"></p>`;
+    document.body.append(dialog);
+    radios = [...dialog.querySelectorAll('input[name=fursa-font]')];
+    authButton = dialog.querySelector('#fursa-settings-auth');
+    statusEl = dialog.querySelector('#fursa-settings-status');
+    accountEl = dialog.querySelector('#fursa-settings-account');
+    whereEl = dialog.querySelector('#fursa-settings-where');
+
+    radios.forEach(r => r.addEventListener('change', () => {
+      if (!r.checked) return;
+      if (window.UADTheme && window.UADTheme.setFont) window.UADTheme.setFont(r.value);
+      else {
+        try { localStorage.setItem('uad-font', r.value); } catch (e) {}
+        document.documentElement.dataset.font = r.value;
+      }
+      syncRadios();
+    }));
+    window.addEventListener('uad-font-change', syncRadios);
+
+    dialog.querySelector('#fursa-settings-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => { if (opener && opener.isConnected) opener.focus(); });
+
+    authButton.addEventListener('click', async () => {
+      if (!ready || busy || !window.FursaAccountAuth) return;
+      busy = true; statusEl.textContent = ''; renderAccount();
+      try {
+        if (account) await window.FursaAccountAuth.signOut();
+        else await window.FursaAccountAuth.signIn();
+      } catch (error) {
+        console.error('Settings account action failed:', error);
+        statusEl.textContent = error.code === 'auth/popup-closed-by-user' ? 'Sign-in cancelled.' : error.code === 'auth/popup-blocked' ? 'Your browser blocked the login window. Allow popups for this site and try again.' : 'Could not complete that. Please try again.';
+      } finally { busy = false; renderAccount(); }
+    });
+    syncRadios();
+    renderAccount();
+  }
+
+  function open(from) {
+    build();
+    opener = from || null;
+    if (window.SharedHamburgerMenu) window.SharedHamburgerMenu.close({ restoreFocus: false });
+    syncRadios();
+    renderAccount();
+    if (!dialog.open) dialog.showModal();
+  }
+  window.FursaSettings = { open };
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest && event.target.closest('[data-settings-open]');
+    if (!button) return;
+    event.preventDefault();
+    open(button);
+  });
+
+  // Swap the old placeholders: Settings becomes a working button (pill nav and menu drawer),
+  // and the pill-nav login button becomes an "Unknown, coming soon" placeholder (login now lives in Settings).
+  function fixNavigation() {
+    document.querySelectorAll('[data-pill-nav] .fursa-settings-coming-soon').forEach(old => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fursa-settings-btn';
+      b.setAttribute('data-settings-open', '');
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.setAttribute('aria-label', 'Open settings');
+      b.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">settings</span><span>Settings</span>';
+      old.replaceWith(b);
+    });
+    document.querySelectorAll('[data-pill-nav] .nav button[data-account-open]').forEach(old => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fursa-unknown-soon';
+      b.disabled = true;
+      b.setAttribute('aria-label', 'Unknown \u2014 coming soon');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + HELP_ICON + '"/></svg><span>Unknown</span><small>Coming soon</small>';
+      old.replaceWith(b);
+    });
+    const drawerSettings = document.getElementById('settings-menu-button');
+    if (drawerSettings) {
+      if (drawerSettings.disabled || !drawerSettings.hasAttribute('data-settings-open')) {
+        drawerSettings.disabled = false;
+        drawerSettings.setAttribute('data-settings-open', '');
+        drawerSettings.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">settings</span><span>Settings</span>';
+      }
+    } else {
+      const progress = document.getElementById('progress-menu-button');
+      if (progress) {
+        const b = document.createElement('button');
+        b.id = 'settings-menu-button';
+        b.type = 'button';
+        b.setAttribute('data-settings-open', '');
+        b.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">settings</span><span>Settings</span>';
+        progress.after(b);
+      }
+    }
+  }
+
+  function init() {
+    fixNavigation();
+    new MutationObserver(fixNavigation).observe(document.body, { childList: true, subtree: true });
+    Promise.all([import('./firebase-auth.js'), import('https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js')])
+      .then(([firebase, api]) => {
+        api.onAuthStateChanged(firebase.auth, user => { account = user; ready = true; renderAccount(); },
+          () => { failed = true; renderAccount(); });
+      })
+      .catch(error => { failed = true; renderAccount(); console.warn('Settings: sign-in could not load.', error); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();

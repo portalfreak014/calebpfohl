@@ -28,11 +28,14 @@
   }
   const key = 'uad-theme-guest';
   const lastKey = 'uad-theme-last';
+  const fontKey = 'uad-font';
   const valid = value => value === 'dark' || value === 'light';
+  const validFont = value => value === 'system' || value === 'noto';
   const read = name => { try { return localStorage.getItem(name); } catch { return null; } };
   const save = (name, value) => { try { localStorage.setItem(name, value); } catch {} };
   const system = matchMedia('(prefers-color-scheme: dark)');
   let mode = valid(read(key)) ? read(key) : valid(read(lastKey)) ? read(lastKey) : system.matches ? 'dark' : 'light';
+  let font = validFont(read(fontKey)) ? read(fontKey) : 'noto';
   let user = null, ready = false, revision = 0, generation = 0;
   let api = null, reference = null, writing = false, queued = null;
   const style = document.createElement('style');
@@ -53,6 +56,8 @@
     html[data-theme=dark] .navin {background:rgb(33 31 38 / .96);}
     html[data-theme=dark] .button {color:var(--on-primary);}
     html[data-theme=dark] tbody tr.additional:hover {background:#3c3546;}
+    html[data-font=system] body,
+    html[data-font=system] body *:not([class*=material-symbols]) {font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;}
     #uad-theme-toggle {display:inline-grid;place-items:center;flex-shrink:0;width:44px;height:44px;margin-inline-start:auto;margin-inline-end:6px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:50%;background:var(--primary-container,var(--pc,#e9ddff));color:var(--on-primary-container,var(--opc,#21005d));cursor:pointer;font:700 22px/1 system-ui;}
     #uad-theme-toggle:focus-visible {outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}
     #uad-theme-status {position:fixed;left:16px;bottom:160px;z-index:30;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:12px;background:var(--surface-container,var(--sl,#f7f2fa));color:var(--text,var(--ink,#1c1b1f));font:14px/1.4 system-ui;box-shadow:0 2px 12px #0003;}
@@ -77,6 +82,33 @@
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', value === 'dark' ? '#141218' : '#6750a4');
   }
   apply(mode);
+  // Font choice: 'noto' (Noto Sans Arabic, the site default) or 'system' (the device's own font).
+  function applyFont(value) {
+    font = value;
+    document.documentElement.dataset.font = value;
+    window.dispatchEvent(new CustomEvent('uad-font-change', {detail: value}));
+  }
+  applyFont(font);
+  async function writeFont(value) {
+    if (!user || !ready || !api || !reference) return;
+    const uid = user.uid;
+    try {
+      await api.setDoc(reference, {font:value, updatedAt:api.serverTimestamp()}, {merge:true});
+      if (read('uad-font-pending:' + uid) === value) save('uad-font-pending:' + uid, '');
+    } catch (error) {
+      console.error('Font sync failed:', error);
+    }
+  }
+  function setFont(value) {
+    if (!validFont(value)) return;
+    applyFont(value);
+    save(fontKey, value);
+    if (user) {
+      save('uad-font:' + user.uid, value);
+      save('uad-font-pending:' + user.uid, value);
+      writeFont(value);
+    }
+  }
   function mount() {
     const menu = document.querySelector('[data-menu-button]');
     if (menu && !button.isConnected) menu.before(button);
@@ -119,11 +151,12 @@
   window.addEventListener('storage', event => {
     const currentKey = user ? 'uad-theme:' + user.uid : key;
     if (event.key === currentKey && valid(event.newValue)) apply(event.newValue);
+    if (event.key === fontKey && validFont(event.newValue)) applyFont(event.newValue);
   });
   system.addEventListener('change', event => {
     if (!user && !valid(read(key))) apply(event.matches ? 'dark' : 'light');
   });
-  window.UADTheme = {set, get:() => mode};
+  window.UADTheme = {set, get:() => mode, setFont, getFont:() => font};
   Promise.all([
     import(new URL('./firebase-auth.js', base).href),
     import('https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js'),
@@ -142,18 +175,25 @@
       const ref = reference;
       const pending = read('uad-theme-pending:' + account.uid);
       const cached = read('uad-theme:' + account.uid);
+      const cachedFont = read('uad-font:' + account.uid);
       const before = revision;
       if (valid(cached)) apply(cached);
+      if (validFont(cachedFont)) applyFont(cachedFont);
       try {
         const snapshot = await api.getDoc(ref);
         if (token !== generation) return;
         const remote = snapshot.exists() ? snapshot.data().theme : null;
+        const remoteFont = snapshot.exists() ? snapshot.data().font : null;
         if (revision !== before) queued = mode;
         else if (valid(pending)) { apply(pending); queued = pending; }
         else if (valid(remote)) apply(remote);
         else queued = mode;
         save('uad-theme:' + account.uid, mode);
         ready = true;
+        const pendingFont = read('uad-font-pending:' + account.uid);
+        if (validFont(pendingFont)) { applyFont(pendingFont); save(fontKey, pendingFont); save('uad-font:' + account.uid, pendingFont); writeFont(pendingFont); }
+        else if (validFont(remoteFont)) { applyFont(remoteFont); save(fontKey, remoteFont); save('uad-font:' + account.uid, remoteFont); }
+        else if (font !== 'noto') { save('uad-font:' + account.uid, font); writeFont(font); }
         if (queued) {save('uad-theme-pending:' + account.uid, queued);flush();}
       } catch (error) {
         if (token !== generation) return;
@@ -166,4 +206,5 @@
     status.textContent = 'Theme works in this browser. Google account theme sync is unavailable.';
     console.error('Theme account integration failed:', error);
   });
+  import(new URL('./settings.js', base).href).catch(error => console.warn('Settings panel could not load.', error));
 })();
