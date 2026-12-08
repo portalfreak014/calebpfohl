@@ -17,8 +17,21 @@
     html[data-font] body *:not([class*=material-symbols]):not(code):not(pre):not(kbd) {font-family:var(--fursa-font-stack)!important;}
     /* The home-page hero wordmark always stays Noto Sans Arabic, whatever the setting. */
     html[data-font] body #fursa-title [lang=ar] {font-family:"Noto Sans Arabic",sans-serif!important;}
-    #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font-size:16px;line-height:1.5;box-shadow:0 20px 80px #0005;}
-    #fursa-settings-dialog::backdrop {background:#0006;}
+    /* Pop-out: the panel grows out of the button that opened it (same spring and blur as the Study fan) and shrinks back on close.
+       --fs-dx / --fs-dy are set in JS to the distance from the panel's centre to the button's centre. */
+    #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font-size:16px;line-height:1.5;box-shadow:0 20px 80px #0005;
+      opacity:0;transform:translate(var(--fs-dx,0px),var(--fs-dy,0px)) scale(.4);transform-origin:50% 50%;transition:opacity 180ms ease,transform 260ms ease;}
+    #fursa-settings-dialog.fs-open {opacity:1;transform:none;transition:opacity 160ms ease,transform 420ms cubic-bezier(.2,.9,.25,1.12);}
+    #fursa-settings-dialog::backdrop {background:#0006;opacity:0;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity 220ms ease;}
+    #fursa-settings-dialog.fs-open::backdrop {opacity:1;}
+    @media (prefers-reduced-motion:reduce) {
+      #fursa-settings-dialog,#fursa-settings-dialog.fs-open {transform:none;transition:opacity 120ms ease;}
+      #fursa-settings-dialog::backdrop {transition:none;}
+      [data-settings-open] .pn-icon,[data-settings-open] .material-symbols-rounded {transition:none!important;}
+    }
+    /* Gear turns a bit while Settings is open, like the Study icon does. */
+    [data-settings-open] .pn-icon,[data-settings-open] .material-symbols-rounded {transition:transform 420ms cubic-bezier(.2,.9,.25,1.12);}
+    [data-settings-open].fs-gear-turned .pn-icon,[data-settings-open].fs-gear-turned .material-symbols-rounded {transform:rotate(60deg);}
     #fursa-settings-dialog h2 {margin:0 48px 6px 0;font-size:1.35rem;}
     #fursa-settings-dialog h3 {margin:22px 0 8px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--v,#49454f));}
     #fursa-settings-dialog p {margin:0 0 8px;overflow-wrap:anywhere;}
@@ -48,9 +61,10 @@
 
   const HELP_ICON = 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z';
   const FONT_NAMES = {system: 'Default', noto: 'Noto Sans Arabic'};
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let dialog = null, radios = [], authButton = null, statusEl = null, accountEl = null, whereEl = null, previewLabel = null, opener = null;
-  let account = null, ready = false, busy = false, failed = false;
+  let account = null, ready = false, busy = false, failed = false, closing = false, closeTimer = 0;
 
   const currentFont = () => (window.UADTheme && window.UADTheme.getFont ? window.UADTheme.getFont() : (document.documentElement.dataset.font || 'noto'));
   function syncRadios() {
@@ -65,6 +79,19 @@
     accountEl.textContent = account ? 'Signed in as ' + (account.email || account.displayName || 'your account') + '.' : 'You are not signed in.';
     authButton.textContent = busy ? 'Please wait\u2026' : failed ? 'Sign-in unavailable' : !ready ? 'Loading sign-in\u2026' : account ? 'Log out' : 'Log in with Google';
     authButton.disabled = busy || !ready || failed;
+  }
+
+  const setGear = on => { if (opener && opener.isConnected) opener.classList.toggle('fs-gear-turned', on); };
+
+  // Animated close: shrink back into the button, then really close the dialog.
+  function closeDialog() {
+    if (!dialog || !dialog.open || closing) return;
+    closing = true;
+    dialog.classList.remove('fs-open');
+    setGear(false);
+    const finish = () => { clearTimeout(closeTimer); if (!closing) return; closing = false; if (dialog.open) dialog.close(); };
+    if (reduceMotion.matches) finish();
+    else closeTimer = setTimeout(finish, 280);
   }
 
   function build() {
@@ -109,13 +136,19 @@
     }));
     window.addEventListener('uad-font-change', syncRadios);
 
-    dialog.querySelector('#fursa-settings-close').addEventListener('click', () => dialog.close());
+    dialog.querySelector('#fursa-settings-close').addEventListener('click', closeDialog);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(); });
     dialog.addEventListener('click', event => {
       if (event.target !== dialog) return;
       const rect = dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog();
     });
-    dialog.addEventListener('close', () => { if (opener && opener.isConnected) opener.focus(); });
+    dialog.addEventListener('close', () => {
+      closing = false; clearTimeout(closeTimer);
+      dialog.classList.remove('fs-open');
+      setGear(false);
+      if (opener && opener.isConnected) opener.focus();
+    });
 
     authButton.addEventListener('click', async () => {
       if (!ready || busy || !window.FursaAccountAuth) return;
@@ -134,13 +167,31 @@
 
   function open(from) {
     build();
+    if (dialog.open) return;
     opener = from || null;
+    // Measure the button before the menu drawer (desktop) starts sliding away.
+    const origin = opener && opener.isConnected ? opener.getBoundingClientRect() : null;
     if (window.SharedHamburgerMenu) window.SharedHamburgerMenu.close({ restoreFocus: false });
     syncRadios();
     renderAccount();
-    if (!dialog.open) dialog.showModal();
+    dialog.classList.remove('fs-open');
+    dialog.showModal();
+    // Work out where the panel should grow from: its own centre to the button's centre.
+    dialog.style.transition = 'none';
+    dialog.style.transform = 'none';
+    const box = dialog.getBoundingClientRect();
+    const ox = origin ? origin.left + origin.width / 2 : innerWidth / 2;
+    const oy = origin ? origin.top + origin.height / 2 : innerHeight;
+    dialog.style.setProperty('--fs-dx', (ox - (box.left + box.width / 2)) + 'px');
+    dialog.style.setProperty('--fs-dy', (oy - (box.top + box.height / 2)) + 'px');
+    dialog.style.removeProperty('transform');
+    void dialog.offsetWidth;
+    dialog.style.removeProperty('transition');
+    void dialog.offsetWidth;
+    dialog.classList.add('fs-open');
+    setGear(true);
   }
-  window.FursaSettings = { open };
+  window.FursaSettings = { open, close: closeDialog };
 
   document.addEventListener('click', event => {
     const button = event.target.closest && event.target.closest('[data-settings-open]');
