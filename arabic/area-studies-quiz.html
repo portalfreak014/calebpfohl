@@ -17,6 +17,12 @@
     .qclose{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;color:var(--v);text-decoration:none;}
     .qclose:hover{background:rgb(29 27 32 / .08);}
     .qclose svg{width:26px;height:26px;fill:currentColor;}
+    .next{display:flex;margin-left:auto;}
+    @media(max-width:699px){
+      .app{padding-bottom:calc(104px + env(safe-area-inset-bottom));}
+      .qclose{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;width:56px;height:56px;background:var(--pc);color:var(--opc);box-shadow:0 3px 10px rgb(0 0 0 / .3);}
+      .qclose svg{width:28px;height:28px;}
+    }
   </style>
 </head>
 <body>
