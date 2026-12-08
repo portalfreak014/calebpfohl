@@ -51,15 +51,14 @@
     #fursa-settings-auth:disabled {opacity:.55;cursor:wait;}
     #fursa-settings-status {min-height:1.5em;font-size:.85rem;}
     #fursa-settings-dialog button:focus-visible,#fursa-settings-dialog input:focus-visible,[data-settings-open]:focus-visible {outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}
-    [data-pill-nav] .nav button.fursa-settings-btn,[data-pill-nav] .nav button.fursa-unknown-soon {display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:52px;padding:3px 2px;border:0;border-radius:999px;background:transparent;color:var(--muted,var(--v,#49454f));font-size:.65rem;font-weight:700;line-height:1.1;cursor:pointer;}
+    [data-pill-nav] .nav button.fursa-settings-btn {display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:52px;padding:3px 2px;border:0;border-radius:999px;background:transparent;color:var(--muted,var(--v,#49454f));font-size:.65rem;font-weight:700;line-height:1.1;cursor:pointer;}
     [data-pill-nav] .nav button.fursa-settings-btn:hover {background:var(--surface-container,var(--sl,#f7f2fa));}
-    [data-pill-nav] .nav button.fursa-unknown-soon {opacity:.5;cursor:not-allowed;}
-    [data-pill-nav] .nav button.fursa-unknown-soon small {font-size:.5rem;font-weight:500;white-space:nowrap;}
-    [data-pill-nav] .nav button.fursa-unknown-soon svg {width:24px;height:24px;fill:currentColor;}
+    [data-pill-nav] .nav a.fursa-podcast-link {min-width:0;padding:3px 2px;font-size:.65rem;}
+    [data-pill-nav] .nav a.fursa-podcast-link svg {width:24px;height:24px;fill:currentColor;}
   `;
   document.head.append(style);
 
-  const HELP_ICON = 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z';
+  const PODCAST_ICON = 'M14 12c0 .74-.4 1.38-1 1.72V22h-2v-8.28c-.6-.35-1-.98-1-1.72 0-1.1.9-2 2-2s2 .9 2 2zm-2-6c-3.31 0-6 2.69-6 6 0 1.82.81 3.45 2.08 4.55l1.42-1.42A3.98 3.98 0 0 1 8 12c0-2.21 1.79-4 4-4s4 1.79 4 4c0 1.2-.53 2.27-1.36 3l1.42 1.42A5.99 5.99 0 0 0 18 12c0-3.31-2.69-6-6-6zm0-4C6.48 2 2 6.48 2 12c0 2.78 1.14 5.3 2.97 7.11l1.42-1.42A7.97 7.97 0 0 1 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8c0 2.24-.93 4.27-2.42 5.71l1.42 1.42C20.85 17.3 22 14.78 22 12c0-5.52-4.48-10-10-10z';
   const FONT_NAMES = {system: 'Default', noto: 'Noto Sans Arabic'};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -201,7 +200,7 @@
   });
 
   // Swap the old placeholders: Settings becomes a working button (pill nav and menu drawer),
-  // and the pill-nav login button becomes an "Unknown, coming soon" placeholder (login now lives in Settings).
+  // and the pill-nav login button becomes a Podcasts link (login now lives in Settings).
   function fixNavigation() {
     document.querySelectorAll('[data-pill-nav] .fursa-settings-coming-soon').forEach(old => {
       const b = document.createElement('button');
@@ -214,13 +213,16 @@
       old.replaceWith(b);
     });
     document.querySelectorAll('[data-pill-nav] .nav button[data-account-open]').forEach(old => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'fursa-unknown-soon';
-      b.disabled = true;
-      b.setAttribute('aria-label', 'Unknown \u2014 coming soon');
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + HELP_ICON + '"/></svg><span>Unknown</span><small>Coming soon</small>';
-      old.replaceWith(b);
+      const a = document.createElement('a');
+      a.className = 'fursa-podcast-link';
+      a.href = 'podcast.html';
+      a.setAttribute('aria-label', 'Podcasts');
+      if ((location.pathname.split('/').pop() || '').replace(/\.html$/, '') === 'podcast') {
+        a.classList.add('active');
+        a.setAttribute('aria-current', 'page');
+      }
+      a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + PODCAST_ICON + '"/></svg><span>Podcasts</span>';
+      old.replaceWith(a);
     });
     const drawerSettings = document.getElementById('settings-menu-button');
     if (drawerSettings) {
