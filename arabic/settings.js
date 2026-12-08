@@ -5,6 +5,10 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    /* Font variables: Arabic text that should follow the Font setting (settings preview, podcast transcript) uses these. */
+    :root {--fursa-arabic-font:"Noto Sans Arabic","Noto Sans",sans-serif;--fursa-latin-font:"Noto Sans","Noto Sans Arabic",sans-serif;}
+    html[data-font=system] {--fursa-arabic-font:system-ui,-apple-system,sans-serif;--fursa-latin-font:system-ui,-apple-system,sans-serif;}
+    .twords {font-family:var(--fursa-arabic-font)!important;}
     #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font:16px/1.5 "Noto Sans","Noto Sans Arabic",system-ui,sans-serif;box-shadow:0 20px 80px #0005;}
     #fursa-settings-dialog::backdrop {background:#0006;}
     #fursa-settings-dialog h2 {margin:0 48px 6px 0;font-size:1.35rem;}
@@ -18,9 +22,10 @@
     #fursa-settings-dialog .fs-opt input {width:20px;height:20px;margin:0;accent-color:var(--primary,var(--p,#6750a4));flex-shrink:0;}
     #fursa-settings-dialog .fs-opt b {display:block;font-size:.95rem;}
     #fursa-settings-dialog .fs-opt small {display:block;font-size:.78rem;color:var(--muted,var(--v,#49454f));}
-    #fursa-settings-dialog .fs-pv {margin-inline-start:auto;padding-inline-start:8px;font-size:1.3rem;line-height:1.4;white-space:nowrap;}
-    #fursa-settings-dialog .fs-pv-system {font-family:system-ui,-apple-system,sans-serif!important;}
-    #fursa-settings-dialog .fs-pv-noto {font-family:"Noto Sans Arabic",sans-serif!important;}
+    #fursa-settings-dialog .fs-preview {margin-top:12px;padding:14px 16px;border:1px dashed var(--outline-variant,var(--ov,#cac4d0));border-radius:16px;background:var(--surface-container,var(--sl,#f7f2fa));}
+    #fursa-settings-dialog .fs-preview-label {display:block;margin-bottom:6px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--v,#49454f));}
+    #fursa-settings-dialog .fs-preview-ar {margin:0;font-family:var(--fursa-arabic-font);font-size:1.5rem;line-height:1.9;text-align:right;}
+    #fursa-settings-dialog .fs-preview-en {margin:4px 0 0;font-family:var(--fursa-latin-font);font-size:.95rem;}
     #fursa-settings-auth {width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:var(--primary,var(--p,#6750a4));color:var(--on-primary,#fff);font:700 15px system-ui;cursor:pointer;}
     #fursa-settings-auth:disabled {opacity:.55;cursor:wait;}
     #fursa-settings-status {min-height:1.5em;font-size:.85rem;}
@@ -34,12 +39,17 @@
   document.head.append(style);
 
   const HELP_ICON = 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z';
+  const FONT_NAMES = {system: 'Default', noto: 'Noto Sans Arabic'};
 
-  let dialog = null, radios = [], authButton = null, statusEl = null, accountEl = null, whereEl = null, opener = null;
+  let dialog = null, radios = [], authButton = null, statusEl = null, accountEl = null, whereEl = null, previewLabel = null, opener = null;
   let account = null, ready = false, busy = false, failed = false;
 
   const currentFont = () => (window.UADTheme && window.UADTheme.getFont ? window.UADTheme.getFont() : (document.documentElement.dataset.font || 'noto'));
-  function syncRadios() { const f = currentFont(); radios.forEach(r => { r.checked = r.value === f; }); }
+  function syncRadios() {
+    const f = currentFont();
+    radios.forEach(r => { r.checked = r.value === f; });
+    if (previewLabel) previewLabel.textContent = 'Preview \u00b7 ' + (FONT_NAMES[f] || f);
+  }
 
   function renderAccount() {
     if (!dialog) return;
@@ -60,8 +70,13 @@
       <p class="fs-note" id="fursa-settings-where"></p>
       <h3>Font</h3>
       <div class="fs-options" role="radiogroup" aria-label="Font">
-        <label class="fs-opt"><input type="radio" name="fursa-font" value="system"><span><b>Default</b><small>The font your device normally uses</small></span><span class="fs-pv fs-pv-system" lang="ar" dir="rtl" aria-hidden="true">\u0645\u0631\u062d\u0628\u0627\u064b \u0628\u0643\u0645</span></label>
-        <label class="fs-opt"><input type="radio" name="fursa-font" value="noto"><span><b>Noto Sans Arabic</b><small>Google's Arabic font</small></span><span class="fs-pv fs-pv-noto" lang="ar" dir="rtl" aria-hidden="true">\u0645\u0631\u062d\u0628\u0627\u064b \u0628\u0643\u0645</span></label>
+        <label class="fs-opt"><input type="radio" name="fursa-font" value="system"><span><b>Default</b><small>The font your device normally uses</small></span></label>
+        <label class="fs-opt"><input type="radio" name="fursa-font" value="noto"><span><b>Noto Sans Arabic</b><small>Google's Arabic font</small></span></label>
+      </div>
+      <div class="fs-preview" aria-live="polite">
+        <span class="fs-preview-label" id="fursa-settings-preview-label">Preview</span>
+        <p class="fs-preview-ar" lang="ar" dir="rtl">مرحباً بكم في فرصة العربية. هذا المستشفي يضم نخبة من أفضل الأطبَّاء.</p>
+        <p class="fs-preview-en">The quick brown fox jumps over the lazy dog.</p>
       </div>
       <h3>Account</h3>
       <p id="fursa-settings-account"></p>
@@ -73,6 +88,7 @@
     statusEl = dialog.querySelector('#fursa-settings-status');
     accountEl = dialog.querySelector('#fursa-settings-account');
     whereEl = dialog.querySelector('#fursa-settings-where');
+    previewLabel = dialog.querySelector('#fursa-settings-preview-label');
 
     radios.forEach(r => r.addEventListener('change', () => {
       if (!r.checked) return;
