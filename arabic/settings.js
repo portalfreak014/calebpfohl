@@ -5,17 +5,21 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    /* Font variables: Arabic text that should follow the Font setting (settings preview, podcast transcript) uses these. */
-    :root {--fursa-arabic-font:"Noto Sans Arabic","Noto Sans",sans-serif;--fursa-latin-font:"Noto Sans","Noto Sans Arabic",sans-serif;}
-    html[data-font=system] {--fursa-arabic-font:system-ui,-apple-system,sans-serif;--fursa-latin-font:system-ui,-apple-system,sans-serif;}
-    .twords {font-family:var(--fursa-arabic-font)!important;}
-    #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font:16px/1.5 "Noto Sans","Noto Sans Arabic",system-ui,sans-serif;box-shadow:0 20px 80px #0005;}
+    /* The one font rule for the whole site (settings preview and podcast transcript included).
+       English always uses Noto Sans. Arabic letters are not in Noto Sans, so the browser falls through to the next family,
+       and that is the only thing the Font setting changes. Specificity is high on purpose: it beats page-level
+       font rules (glossary, match, quiz) and the older system-font rule in theme.js. Icon fonts are excluded. */
+    :root {--fursa-font-stack:"Noto Sans","Noto Sans Arabic",system-ui,sans-serif;}
+    html[data-font=system] {--fursa-font-stack:"Noto Sans",system-ui,-apple-system,sans-serif;}
+    html[data-font] body,
+    html[data-font] body *:not([class*=material-symbols]):not(code):not(pre):not(kbd) {font-family:var(--fursa-font-stack)!important;}
+    #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font-size:16px;line-height:1.5;box-shadow:0 20px 80px #0005;}
     #fursa-settings-dialog::backdrop {background:#0006;}
     #fursa-settings-dialog h2 {margin:0 48px 6px 0;font-size:1.35rem;}
     #fursa-settings-dialog h3 {margin:22px 0 8px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--v,#49454f));}
     #fursa-settings-dialog p {margin:0 0 8px;overflow-wrap:anywhere;}
     #fursa-settings-dialog .fs-note {font-size:.82rem;color:var(--muted,var(--v,#49454f));}
-    #fursa-settings-close {position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font:26px system-ui;cursor:pointer;}
+    #fursa-settings-close {position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:26px;cursor:pointer;}
     #fursa-settings-dialog .fs-options {display:grid;gap:8px;}
     #fursa-settings-dialog .fs-opt {display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:16px;cursor:pointer;}
     #fursa-settings-dialog .fs-opt:has(input:checked) {border-color:var(--primary,var(--p,#6750a4));box-shadow:inset 0 0 0 1px var(--primary,var(--p,#6750a4));}
@@ -24,13 +28,13 @@
     #fursa-settings-dialog .fs-opt small {display:block;font-size:.78rem;color:var(--muted,var(--v,#49454f));}
     #fursa-settings-dialog .fs-preview {margin-top:12px;padding:14px 16px;border:1px dashed var(--outline-variant,var(--ov,#cac4d0));border-radius:16px;background:var(--surface-container,var(--sl,#f7f2fa));}
     #fursa-settings-dialog .fs-preview-label {display:block;margin-bottom:6px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--v,#49454f));}
-    #fursa-settings-dialog .fs-preview-ar {margin:0;font-family:var(--fursa-arabic-font);font-size:1.5rem;line-height:1.9;text-align:right;}
-    #fursa-settings-dialog .fs-preview-en {margin:4px 0 0;font-family:var(--fursa-latin-font);font-size:.95rem;}
-    #fursa-settings-auth {width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:var(--primary,var(--p,#6750a4));color:var(--on-primary,#fff);font:700 15px system-ui;cursor:pointer;}
+    #fursa-settings-dialog .fs-preview-ar {margin:0;font-size:1.5rem;line-height:1.9;text-align:right;}
+    #fursa-settings-dialog .fs-preview-en {margin:4px 0 0;font-size:.95rem;}
+    #fursa-settings-auth {width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:var(--primary,var(--p,#6750a4));color:var(--on-primary,#fff);font-size:15px;font-weight:700;cursor:pointer;}
     #fursa-settings-auth:disabled {opacity:.55;cursor:wait;}
     #fursa-settings-status {min-height:1.5em;font-size:.85rem;}
     #fursa-settings-dialog button:focus-visible,#fursa-settings-dialog input:focus-visible,[data-settings-open]:focus-visible {outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}
-    [data-pill-nav] .nav button.fursa-settings-btn,[data-pill-nav] .nav button.fursa-unknown-soon {display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:52px;padding:3px 2px;border:0;border-radius:999px;background:transparent;color:var(--muted,var(--v,#49454f));font:700 .65rem/1.1 "Noto Sans",system-ui,sans-serif;cursor:pointer;}
+    [data-pill-nav] .nav button.fursa-settings-btn,[data-pill-nav] .nav button.fursa-unknown-soon {display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:52px;padding:3px 2px;border:0;border-radius:999px;background:transparent;color:var(--muted,var(--v,#49454f));font-size:.65rem;font-weight:700;line-height:1.1;cursor:pointer;}
     [data-pill-nav] .nav button.fursa-settings-btn:hover {background:var(--surface-container,var(--sl,#f7f2fa));}
     [data-pill-nav] .nav button.fursa-unknown-soon {opacity:.5;cursor:not-allowed;}
     [data-pill-nav] .nav button.fursa-unknown-soon small {font-size:.5rem;font-weight:500;white-space:nowrap;}
@@ -48,7 +52,7 @@
   function syncRadios() {
     const f = currentFont();
     radios.forEach(r => { r.checked = r.value === f; });
-    if (previewLabel) previewLabel.textContent = 'Preview \u00b7 ' + (FONT_NAMES[f] || f);
+    if (previewLabel) previewLabel.textContent = 'Preview \u00b7 Arabic in ' + (FONT_NAMES[f] || f);
   }
 
   function renderAccount() {
@@ -68,15 +72,15 @@
       <button id="fursa-settings-close" type="button" aria-label="Close settings">\u00d7</button>
       <h2 id="fursa-settings-title">Settings</h2>
       <p class="fs-note" id="fursa-settings-where"></p>
-      <h3>Font</h3>
-      <div class="fs-options" role="radiogroup" aria-label="Font">
-        <label class="fs-opt"><input type="radio" name="fursa-font" value="system"><span><b>Default</b><small>The font your device normally uses</small></span></label>
+      <h3>Arabic font</h3>
+      <div class="fs-options" role="radiogroup" aria-label="Arabic font">
+        <label class="fs-opt"><input type="radio" name="fursa-font" value="system"><span><b>Default</b><small>The Arabic font your device normally uses</small></span></label>
         <label class="fs-opt"><input type="radio" name="fursa-font" value="noto"><span><b>Noto Sans Arabic</b><small>Google's Arabic font</small></span></label>
       </div>
       <div class="fs-preview" aria-live="polite">
         <span class="fs-preview-label" id="fursa-settings-preview-label">Preview</span>
         <p class="fs-preview-ar" lang="ar" dir="rtl">مرحباً بكم في فرصة العربية. هذا المستشفي يضم نخبة من أفضل الأطبَّاء.</p>
-        <p class="fs-preview-en">The quick brown fox jumps over the lazy dog.</p>
+        <p class="fs-preview-en">English text stays the same: the quick brown fox jumps over the lazy dog.</p>
       </div>
       <h3>Account</h3>
       <p id="fursa-settings-account"></p>
