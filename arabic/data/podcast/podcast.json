@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "series": {
-    "title": "Chapter Podcast",
-    "description": "One short episode per chapter, with a follow-along transcript.",
+    "title": "Arabic101 Podcast",
+    "description": "One short episode per chapter, designed to help non-Arab students build their Arabic skills at the sentence level.",
     "chapterCount": 50,
-    "podbeanShowUrl": null,
+    "podbeanShowUrl": "https://arabic101.podbean.com/",
     "rssUrl": null,
     "credit": {
-      "creatorName": null,
+      "creatorName": "Ismaeil Elrehaima",
       "creatorRole": "Teacher",
-      "creatorUrl": null,
-      "sourceNote": null
+      "creatorUrl": "https://arabic101.podbean.com/",
+      "sourceNote": "Original podcast: Arabic101 on Podbean. The creator also publishes plain-text transcripts as PDFs on mysmartreview.com."
     },
     "license": {
       "name": null,
@@ -27,6 +27,15 @@
       "embedUrl": null,
       "podbeanUrl": null,
       "transcript": "data/podcast/transcripts/ch1.json"
+    },
+    "ch4": {
+      "status": "published",
+      "title": "Unit 01 - Chapter 04",
+      "duration": "6 min",
+      "audioUrl": null,
+      "embedUrl": null,
+      "podbeanUrl": "https://arabic101.podbean.com/e/unit-01-chapter-04/",
+      "transcript": null
     }
   }
 }
