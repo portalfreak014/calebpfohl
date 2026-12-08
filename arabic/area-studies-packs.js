@@ -105,7 +105,6 @@
   var out = (o.indexOf('core') >= 0 ? [] : core).concat(
     PACKS.filter(function (p) { return p.mod && o.indexOf(p.id) < 0; }).map(function (p) { return p.mod; })
   );
-  if (!out.length) { try { localStorage.removeItem(KEY); } catch (e) {} o = []; out = core.concat(PACKS.filter(function (p) { return p.mod; }).map(function (p) { return p.mod; })); }
 
   window.AS2_CORE = core;
   window.AS2 = out;

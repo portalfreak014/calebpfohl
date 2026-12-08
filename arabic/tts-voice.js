@@ -173,17 +173,79 @@
     if (busy) setTimeout(go, 60); else go();
   }
 
-  function speak(text) {
+  // Anki recordings: audio/anki/anki-index.json maps each Arabic word (no diacritics) to a small mp3.
+  // The index loads in the background; until it is ready, or when a word is missing, the web-speech voice is used.
+  const ANKI_INDEX = 'audio/anki/anki-index.json';
+  const ANKI_FILES = 'audio/anki/files/';
+  const DIACRITICS = /[\u064B-\u065F\u0670\u0640]/g;
+  const ankiKey = s => String(s || '').replace(DIACRITICS, '').replace(/\s+/g, ' ').trim();
+  let ankiMap = null;
+  let ankiEl = null;
+
+  try {
+    fetch(ANKI_INDEX)
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !Array.isArray(data.entries)) return;
+        const map = new Map();
+        data.entries.forEach(e => { if (e && e.key && e.file && !map.has(e.key)) map.set(e.key, e.file); });
+        ankiMap = map;
+      })
+      .catch(() => {});
+  } catch (e) {}
+
+  function ankiFile(text) {
+    if (!ankiMap) return null;
+    const key = ankiKey(text);
+    if (!key) return null;
+    const tries = [key, key.split(/\s*[\u060C\/]\s*/)[0], key.replace(/\s*\([^)]*\)\s*/g, ' ').trim()];
+    for (const k of tries) {
+      const file = k && ankiMap.get(k);
+      if (file) return file;
+    }
+    return null;
+  }
+
+  function stopAnki() {
+    if (!ankiEl) return;
+    try { ankiEl.pause(); } catch (e) {}
+  }
+
+  function playAnki(file, text) {
+    try {
+      if (!ankiEl) { ankiEl = new Audio(); ankiEl.preload = 'auto'; }
+      if (synth) synth.cancel();
+      holdPlayback();
+      ankiEl.onended = releasePlayback;
+      ankiEl.onerror = () => { releasePlayback(); speakTts(text); };
+      ankiEl.src = ANKI_FILES + file;
+      const p = ankiEl.play();
+      if (p && p.catch) p.catch(() => { speakTts(text); });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function speakTts(text) {
     if (!text) return;
+    stopAnki();
     if (!synth) { showHelp('unsupported'); return; }
     pickVoice();
     holdPlayback();
     attempt(text, 0);
   }
 
+  function speak(text) {
+    if (!text) return;
+    const file = ankiFile(text);
+    if (file && playAnki(file, text)) return;
+    speakTts(text);
+  }
+
   window.FursaVoice = {
     speak,
-    cancel() { if (synth) synth.cancel(); releasePlayback(); },
+    cancel() { if (synth) synth.cancel(); stopAnki(); releasePlayback(); },
     hasArabicVoice() { return Boolean(pickVoice()); },
     holdPlayback,
     releasePlayback,
