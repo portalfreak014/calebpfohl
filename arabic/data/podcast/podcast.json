@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "series": {
+    "title": "Chapter Podcast",
+    "description": "One short episode per chapter, with a follow-along transcript.",
+    "chapterCount": 50,
+    "podbeanShowUrl": null,
+    "rssUrl": null,
+    "credit": {
+      "creatorName": null,
+      "creatorRole": "Teacher",
+      "creatorUrl": null,
+      "sourceNote": null
+    },
+    "license": {
+      "name": null,
+      "url": null,
+      "text": null
+    }
+  },
+  "episodes": {
+    "_example": {
+      "status": "planned",
+      "title": "Optional episode title",
+      "duration": "12 min",
+      "audioUrl": null,
+      "embedUrl": null,
+      "podbeanUrl": null,
+      "transcript": "data/podcast/transcripts/ch1.json"
+    }
+  }
+}

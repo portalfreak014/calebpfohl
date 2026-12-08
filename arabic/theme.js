@@ -205,4 +205,5 @@
     console.error('Theme account integration failed:', error);
   });
   import(new URL('./settings.js', base).href).catch(error => console.warn('Settings panel could not load.', error));
+  import(new URL('./podcast.js', base).href).catch(error => console.warn('Podcast features could not load.', error));
 })();
