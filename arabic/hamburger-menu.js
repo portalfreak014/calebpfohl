@@ -76,6 +76,14 @@
       [data-hamburger-menu] #progress-menu-button:disabled .material-symbols-rounded {
         color: var(--v, #49454f);
       }
+      /* While the menu is open the page behind it must not scroll; the menu scrolls instead. */
+      html.fursa-menu-open, html.fursa-menu-open body {overflow:hidden;overscroll-behavior:none;}
+      [data-hamburger-menu] .drawer {
+        max-height:100vh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;
+        overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+        padding-bottom:max(24px,env(safe-area-inset-bottom));
+      }
+      [data-hamburger-menu] .drawer-backdrop {touch-action:none;}
     </style>
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
     <aside class="drawer" id="drawer" aria-label="Main menu" aria-hidden="true">
@@ -109,6 +117,7 @@
   function openMenu() {
     drawer.classList.add('open');
     backdrop.classList.add('open');
+    document.documentElement.classList.add('fursa-menu-open');
     drawer.setAttribute('aria-hidden', 'false');
     menuButton.setAttribute('aria-expanded', 'true');
     closeButton.focus();
@@ -117,6 +126,7 @@
   function closeMenu({ restoreFocus = true } = {}) {
     drawer.classList.remove('open');
     backdrop.classList.remove('open');
+    document.documentElement.classList.remove('fursa-menu-open');
     drawer.setAttribute('aria-hidden', 'true');
     menuButton.setAttribute('aria-expanded', 'false');
     if (restoreFocus) menuButton.focus();
