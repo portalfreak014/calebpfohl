@@ -5,7 +5,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font:16px/1.5 "Noto Sans",system-ui,sans-serif;box-shadow:0 20px 80px #0005;}
+    #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font:16px/1.5 "Noto Sans","Noto Sans Arabic",system-ui,sans-serif;box-shadow:0 20px 80px #0005;}
     #fursa-settings-dialog::backdrop {background:#0006;}
     #fursa-settings-dialog h2 {margin:0 48px 6px 0;font-size:1.35rem;}
     #fursa-settings-dialog h3 {margin:22px 0 8px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--v,#49454f));}
@@ -18,7 +18,9 @@
     #fursa-settings-dialog .fs-opt input {width:20px;height:20px;margin:0;accent-color:var(--primary,var(--p,#6750a4));flex-shrink:0;}
     #fursa-settings-dialog .fs-opt b {display:block;font-size:.95rem;}
     #fursa-settings-dialog .fs-opt small {display:block;font-size:.78rem;color:var(--muted,var(--v,#49454f));}
-    #fursa-settings-dialog .fs-sample {margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface-container,var(--sl,#f7f2fa));font-size:1.4rem;text-align:center;}
+    #fursa-settings-dialog .fs-pv {margin-inline-start:auto;padding-inline-start:8px;font-size:1.3rem;line-height:1.4;white-space:nowrap;}
+    #fursa-settings-dialog .fs-pv-system {font-family:system-ui,-apple-system,sans-serif!important;}
+    #fursa-settings-dialog .fs-pv-noto {font-family:"Noto Sans Arabic",sans-serif!important;}
     #fursa-settings-auth {width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:var(--primary,var(--p,#6750a4));color:var(--on-primary,#fff);font:700 15px system-ui;cursor:pointer;}
     #fursa-settings-auth:disabled {opacity:.55;cursor:wait;}
     #fursa-settings-status {min-height:1.5em;font-size:.85rem;}
@@ -58,10 +60,9 @@
       <p class="fs-note" id="fursa-settings-where"></p>
       <h3>Font</h3>
       <div class="fs-options" role="radiogroup" aria-label="Font">
-        <label class="fs-opt"><input type="radio" name="fursa-font" value="system"><span><b>Default</b><small>The font your device normally uses</small></span></label>
-        <label class="fs-opt"><input type="radio" name="fursa-font" value="noto"><span><b>Noto Sans Arabic</b><small>Google's Arabic font</small></span></label>
+        <label class="fs-opt"><input type="radio" name="fursa-font" value="system"><span><b>Default</b><small>The font your device normally uses</small></span><span class="fs-pv fs-pv-system" lang="ar" dir="rtl" aria-hidden="true">\u0645\u0631\u062d\u0628\u0627\u064b \u0628\u0643\u0645</span></label>
+        <label class="fs-opt"><input type="radio" name="fursa-font" value="noto"><span><b>Noto Sans Arabic</b><small>Google's Arabic font</small></span><span class="fs-pv fs-pv-noto" lang="ar" dir="rtl" aria-hidden="true">\u0645\u0631\u062d\u0628\u0627\u064b \u0628\u0643\u0645</span></label>
       </div>
-      <p class="fs-sample" lang="ar" dir="rtl">\u0645\u0631\u062d\u0628\u0627\u064b \u0628\u0643\u0645 \u0641\u064a \u0641\u0631\u0635\u0629</p>
       <h3>Account</h3>
       <p id="fursa-settings-account"></p>
       <button id="fursa-settings-auth" type="button" disabled>Loading sign-in\u2026</button>
