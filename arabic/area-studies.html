@@ -14,6 +14,7 @@
     .chip{border:1px solid var(--ov,#cac4d0);background:transparent;color:var(--v,#49454f);border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;}
     .chip.on{background:var(--pc,#eaddff);color:var(--opc,#21005d);border-color:transparent;}
     .chip.on::before{content:'\2713\00a0';}
+    .btn.off{opacity:.4;pointer-events:none;cursor:default;}
   </style>
 </head>
 <body>
@@ -65,6 +66,7 @@
     const P = window.AS2_PACKS || [];
     const core = window.AS2_CORE || window.AS2;
     const link = (href, text, alt) => `<a class="btn${alt ? ' alt' : ''}" href="${href}">${text}</a>`;
+    const dead = (text, alt) => `<span class="btn${alt ? ' alt' : ''} off" aria-disabled="true">${text}</span>`;
     const count = m => m.mc.length + m.fb.length;
     const groups = P.length
       ? P.map(p => ({ id: p.id, label: p.mod ? p.mod.n : 'Modules', title: p.name + (p.by ? ' by ' + p.by : ''), mods: p.mod ? [p.mod] : core }))
@@ -99,18 +101,15 @@
         document.querySelectorAll('.mod[data-pack="' + g.id + '"]').forEach(r => { r.style.display = on ? '' : 'none'; });
         if (on) g.mods.forEach(m => { total += count(m); });
       });
-      document.getElementById('gen-acts').innerHTML =
-        link('area-studies-quiz.html?module=all&n=25', '25-question mix') +
-        link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true);
+      document.getElementById('gen-acts').innerHTML = total
+        ? link('area-studies-quiz.html?module=all&n=25', '25-question mix') + link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true)
+        : dead('25-question mix') + dead('All 0 questions', true);
     }
 
     chips.addEventListener('click', e => {
       const b = e.target.closest('.chip');
       if (!b || !window.as2SetPack) return;
-      const off = offList();
-      const on = off.indexOf(b.dataset.id) < 0;
-      if (on && groups.every(g => g.id === b.dataset.id || off.indexOf(g.id) >= 0)) return;
-      window.as2SetPack(b.dataset.id, !on);
+      window.as2SetPack(b.dataset.id, offList().indexOf(b.dataset.id) >= 0);
       render();
     });
     render();
