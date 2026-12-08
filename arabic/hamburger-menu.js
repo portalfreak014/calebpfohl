@@ -94,7 +94,6 @@
         <a href="podcast.html"><span class="material-symbols-rounded" aria-hidden="true">podcasts</span>Podcasts</a>
         <a href="roots.html"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span>Freya's Root Chart</a>
         <button id="progress-menu-button" type="button" disabled><span class="material-symbols-rounded" aria-hidden="true">bar_chart</span><span>Progress <small>(Coming soon)</small></span></button>
-        <a href="docs.html"><span class="material-symbols-rounded" aria-hidden="true">description</span>Docs</a>
         <div id="firebase-auth"></div>
       </div>
     </aside>
