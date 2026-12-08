@@ -9,34 +9,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="area-studies.css">
+  <style>
+    .app{padding-bottom:calc(32px + env(safe-area-inset-bottom));}
+    .qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:max(0px,env(safe-area-inset-top));}
+    .qhead h1{margin:8px 0;}
+    .qclose{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;color:var(--v);text-decoration:none;}
+    .qclose:hover{background:rgb(29 27 32 / .08);}
+    .qclose svg{width:26px;height:26px;fill:currentColor;}
+  </style>
 </head>
 <body>
   <main class="app">
-    <header class="top">
-      <div class="brand">
-        <div class="mark fursa-header-mark" aria-hidden="true">
-          <img class="fursa-icon-light" src="assets/fursa-favicon-light.png" alt="" width="42" height="42">
-          <img class="fursa-icon-dark" src="assets/fursa-favicon-dark.png" alt="" width="42" height="42">
-        </div>
-        <div>
-          <b>Area Studies</b>
-          <p lang="ar" dir="rtl">تعلّم العربية خطوة بخطوة</p>
-        </div>
-      </div>
-      <button class="icon" data-menu-button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
-        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-      </button>
-    </header>
-
-    <a class="back" href="area-studies.html"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>All quizzes</a>
-    <h1 id="title">Quiz</h1>
+    <div class="qhead">
+      <h1 id="title">Quiz</h1>
+      <a class="qclose" href="area-studies.html" aria-label="Close quiz">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </a>
+    </div>
     <div class="card" id="quiz" aria-live="polite"></div>
 
     <div data-study-footer></div>
   </main>
-
-  <div data-hamburger-menu></div>
-  <div data-pill-nav></div>
 
   <script src="area-studies-data.js"></script>
   <script>
@@ -211,7 +204,6 @@
 
     start();
   </script>
-  <script src="hamburger-menu.js"></script>
   <script src="footer.js" defer></script>
   <script type="module" src="./firebase-auth.js"></script>
 </body>
