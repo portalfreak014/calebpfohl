@@ -9,6 +9,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="area-studies.css">
+  <style>
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;}
+    .chip{border:1px solid var(--ov,#cac4d0);background:transparent;color:var(--v,#49454f);border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;}
+    .chip.on{background:var(--pc,#eaddff);color:var(--opc,#21005d);border-color:transparent;}
+    .chip.on::before{content:'\2713\00a0';}
+  </style>
 </head>
 <body>
   <main class="app">
@@ -37,7 +43,8 @@
     <div class="body">
       <section class="general" aria-labelledby="gen-title">
         <strong id="gen-title">General quiz</strong>
-        <small>Covers all modules</small>
+        <small>Covers all selected packs</small>
+        <div class="chips" id="chips" role="group" aria-label="Question packs"></div>
         <div class="acts" id="gen-acts"></div>
       </section>
 
@@ -53,51 +60,60 @@
 
   <script src="area-studies-data.js"></script>
   <script src="area-studies-packs.js"></script>
+  <script src="area-studies-packs-2.js"></script>
   <script>
-    const D = window.AS2;
-    const total = D.reduce((s, m) => s + m.mc.length + m.fb.length, 0);
+    const P = window.AS2_PACKS || [];
+    const core = window.AS2_CORE || window.AS2;
     const link = (href, text, alt) => `<a class="btn${alt ? ' alt' : ''}" href="${href}">${text}</a>`;
-    document.getElementById('gen-acts').innerHTML =
-      link('area-studies-quiz.html?module=all&n=25', '25-question mix') +
-      link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true);
-    document.getElementById('mods').innerHTML = D.map(m => {
-      const c = m.mc.length + m.fb.length;
-      return `<div class="mod">
+    const count = m => m.mc.length + m.fb.length;
+    const groups = P.length
+      ? P.map(p => ({ id: p.id, label: p.mod ? p.mod.n : 'Modules', title: p.name + (p.by ? ' by ' + p.by : ''), mods: p.mod ? [p.mod] : core }))
+      : [{ id: 'core', label: 'Modules', title: 'Course modules', mods: core }];
+    const offList = () => { try { return JSON.parse(localStorage.getItem('as2-packs-off') || '[]'); } catch (e) { return []; } };
+
+    document.getElementById('mods').innerHTML = groups.map(g => g.mods.map(m => `<div class="mod" data-pack="${g.id}">
         <span class="num">${m.n}</span>
         <span><span class="t">${m.t}</span><span class="m">${m.s}</span></span>
-        <div class="acts">${link('area-studies-quiz.html?module=' + m.id + '&n=5', '5 questions')}${link('area-studies-quiz.html?module=' + m.id + '&n=all', 'All ' + c, true)}</div>
-      </div>`;
-    }).join('');
+        <div class="acts">${link('area-studies-quiz.html?module=' + m.id + '&n=5', '5 questions')}${link('area-studies-quiz.html?module=' + m.id + '&n=all', 'All ' + count(m), true)}</div>
+      </div>`).join('')).join('');
 
-    (function () {
-      var P = window.AS2_PACKS;
-      if (!P || P.length < 2) return;
-      var off = window.as2PackOff();
-      var st = document.createElement('style');
-      st.textContent = '.packs{margin:0 0 18px;padding:12px 14px;border:1px solid var(--ov,#cac4d0);border-radius:15px;background:var(--sl,#f7f2fa);color:var(--ink,#1c1b1f)}.packs strong{display:block;font-size:.9rem;margin-bottom:8px}.packs label{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:.9rem;font-weight:700;cursor:pointer}.packs input{width:20px;height:20px;margin:0;accent-color:var(--p,#6750a4);flex-shrink:0}.packs small{display:block;margin-top:2px;font-weight:500;font-size:.76rem;color:var(--v,#49454f)}';
-      document.head.appendChild(st);
-      var sec = document.createElement('section');
-      sec.className = 'packs';
-      var h = document.createElement('strong');
-      h.textContent = 'Question packs';
-      sec.appendChild(h);
-      P.forEach(function (p) {
-        var l = document.createElement('label');
-        var b = document.createElement('input');
-        b.type = 'checkbox';
-        b.checked = off.indexOf(p.id) < 0;
-        var t = document.createElement('span');
-        t.textContent = p.name;
-        var s = document.createElement('small');
-        s.textContent = (p.by ? 'by ' + p.by + ' \u00b7 ' : '') + p.note;
-        t.appendChild(s);
-        l.appendChild(b);
-        l.appendChild(t);
-        b.addEventListener('change', function () { window.as2SetPack(p.id, b.checked); location.reload(); });
-        sec.appendChild(l);
+    const chips = document.getElementById('chips');
+    groups.forEach(g => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.id = g.id;
+      b.textContent = g.label;
+      b.title = g.title;
+      chips.appendChild(b);
+    });
+
+    function render() {
+      const off = offList();
+      let total = 0;
+      groups.forEach(g => {
+        const on = off.indexOf(g.id) < 0;
+        const chip = chips.querySelector('[data-id="' + g.id + '"]');
+        chip.classList.toggle('on', on);
+        chip.setAttribute('aria-pressed', on);
+        document.querySelectorAll('.mod[data-pack="' + g.id + '"]').forEach(r => { r.style.display = on ? '' : 'none'; });
+        if (on) g.mods.forEach(m => { total += count(m); });
       });
-      document.querySelector('.general').before(sec);
-    })();
+      document.getElementById('gen-acts').innerHTML =
+        link('area-studies-quiz.html?module=all&n=25', '25-question mix') +
+        link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true);
+    }
+
+    chips.addEventListener('click', e => {
+      const b = e.target.closest('.chip');
+      if (!b || !window.as2SetPack) return;
+      const off = offList();
+      const on = off.indexOf(b.dataset.id) < 0;
+      if (on && groups.every(g => g.id === b.dataset.id || off.indexOf(g.id) >= 0)) return;
+      window.as2SetPack(b.dataset.id, !on);
+      render();
+    });
+    render();
   </script>
   <script src="hamburger-menu.js"></script>
   <script src="footer.js" defer></script>
