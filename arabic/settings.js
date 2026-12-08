@@ -8,11 +8,15 @@
     /* The one font rule for the whole site (settings preview and podcast transcript included).
        English always uses Noto Sans. Arabic letters are not in Noto Sans, so the browser falls through to the next family,
        and that is the only thing the Font setting changes. Specificity is high on purpose: it beats page-level
-       font rules (glossary, match, quiz) and the older system-font rule in theme.js. Icon fonts are excluded. */
+       font rules (glossary, match, quiz) and the older system-font rule in theme.js. Icon fonts are excluded.
+       Default names real device Arabic fonts (Apple, Windows, Android) instead of system-ui, because system-ui's Arabic font
+       is a clean sans on many devices that looks almost the same as Noto Sans Arabic. */
     :root {--fursa-font-stack:"Noto Sans","Noto Sans Arabic",system-ui,sans-serif;}
-    html[data-font=system] {--fursa-font-stack:"Noto Sans",system-ui,-apple-system,sans-serif;}
+    html[data-font=system] {--fursa-font-stack:"Noto Sans","Geeza Pro","Segoe UI",Tahoma,"Noto Naskh Arabic","Droid Arabic Naskh",sans-serif;}
     html[data-font] body,
     html[data-font] body *:not([class*=material-symbols]):not(code):not(pre):not(kbd) {font-family:var(--fursa-font-stack)!important;}
+    /* The home-page hero wordmark always stays Noto Sans Arabic, whatever the setting. */
+    html[data-font] body #fursa-title [lang=ar] {font-family:"Noto Sans Arabic",sans-serif!important;}
     #fursa-settings-dialog {box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:24px;background:var(--surface,var(--s,#fffbfe));color:var(--text,var(--ink,#1c1b1f));font-size:16px;line-height:1.5;box-shadow:0 20px 80px #0005;}
     #fursa-settings-dialog::backdrop {background:#0006;}
     #fursa-settings-dialog h2 {margin:0 48px 6px 0;font-size:1.35rem;}
