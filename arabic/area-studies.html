@@ -10,10 +10,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="area-studies.css">
   <style>
-    .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;}
-    .chip{border:1px solid var(--ov,#cac4d0);background:transparent;color:var(--v,#49454f);border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;}
-    .chip.on{background:var(--pc,#eaddff);color:var(--opc,#21005d);border-color:transparent;}
-    .chip.on::before{content:'\2713\00a0';}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px;}
+    .chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-width:100%;padding:7px 14px;border:1.5px solid var(--ov,#cac4d0);border-radius:18px;background:transparent;color:var(--v,#49454f);font:inherit;font-size:.8rem;font-weight:700;text-align:left;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+    .chip small{display:block;margin:0;font-size:.7rem;font-weight:500;opacity:.85;}
+    .chip.on{border-color:var(--p,#6750a4);color:var(--p,#6750a4);}
+    .chip.on .nm::before{content:'\2713\00a0';}
+    .chip:hover,.chip:focus-visible{background:var(--p,#6750a4);border-color:var(--p,#6750a4);color:#fff;}
+    .chip:focus-visible{outline:3px solid var(--pc,#eaddff);outline-offset:2px;}
+    .chip-status{display:block;margin:0 0 10px;font-size:.76rem;color:var(--v,#49454f);}
     .btn.off{opacity:.4;pointer-events:none;cursor:default;}
   </style>
 </head>
@@ -44,8 +48,9 @@
     <div class="body">
       <section class="general" aria-labelledby="gen-title">
         <strong id="gen-title">General quiz</strong>
-        <small>Covers all selected packs</small>
+        <small>Choose which question packs to draw from, then start.</small>
         <div class="chips" id="chips" role="group" aria-label="Question packs"></div>
+        <small class="chip-status" id="chip-status" aria-live="polite"></small>
         <div class="acts" id="gen-acts"></div>
       </section>
 
@@ -68,9 +73,11 @@
     const link = (href, text, alt) => `<a class="btn${alt ? ' alt' : ''}" href="${href}">${text}</a>`;
     const dead = (text, alt) => `<span class="btn${alt ? ' alt' : ''} off" aria-disabled="true">${text}</span>`;
     const count = m => m.mc.length + m.fb.length;
-    const groups = P.length
-      ? P.map(p => ({ id: p.id, label: p.mod ? p.mod.n : 'Modules', title: p.name + (p.by ? ' by ' + p.by : ''), mods: p.mod ? [p.mod] : core }))
-      : [{ id: 'core', label: 'Modules', title: 'Course modules', mods: core }];
+    const sum = mods => mods.reduce((s, m) => s + count(m), 0);
+    const groups = (P.length ? P : [{ id: 'core', name: 'Course modules (M1\u2013M11)', by: '' }]).map(p => {
+      const mods = p.mod ? [p.mod] : core;
+      return { id: p.id, name: p.name, by: p.by ? 'by ' + p.by : 'AI-generated', mods, size: sum(mods) };
+    });
     const offList = () => { try { return JSON.parse(localStorage.getItem('as2-packs-off') || '[]'); } catch (e) { return []; } };
 
     document.getElementById('mods').innerHTML = groups.map(g => g.mods.map(m => `<div class="mod" data-pack="${g.id}">
@@ -85,22 +92,30 @@
       b.type = 'button';
       b.className = 'chip';
       b.dataset.id = g.id;
-      b.textContent = g.label;
-      b.title = g.title;
+      b.title = g.name + ' (' + g.by + ')';
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = g.name;
+      const sub = document.createElement('small');
+      sub.textContent = g.by + ' \u00b7 ' + g.size + ' questions';
+      b.append(nm, sub);
       chips.appendChild(b);
     });
 
     function render() {
       const off = offList();
-      let total = 0;
+      let total = 0, picked = 0;
       groups.forEach(g => {
         const on = off.indexOf(g.id) < 0;
         const chip = chips.querySelector('[data-id="' + g.id + '"]');
         chip.classList.toggle('on', on);
         chip.setAttribute('aria-pressed', on);
         document.querySelectorAll('.mod[data-pack="' + g.id + '"]').forEach(r => { r.style.display = on ? '' : 'none'; });
-        if (on) g.mods.forEach(m => { total += count(m); });
+        if (on) { picked++; total += g.size; }
       });
+      document.getElementById('chip-status').textContent = picked
+        ? picked + ' of ' + groups.length + ' packs selected \u00b7 ' + total + ' questions'
+        : 'No packs selected \u2014 turn one on to start a quiz.';
       document.getElementById('gen-acts').innerHTML = total
         ? link('area-studies-quiz.html?module=all&n=25', '25-question mix') + link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true)
         : dead('25-question mix') + dead('All 0 questions', true);
