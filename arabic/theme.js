@@ -27,11 +27,12 @@
     document.head.appendChild(faviconScript);
   }
   const key = 'uad-theme-guest';
+  const lastKey = 'uad-theme-last';
   const valid = value => value === 'dark' || value === 'light';
   const read = name => { try { return localStorage.getItem(name); } catch { return null; } };
   const save = (name, value) => { try { localStorage.setItem(name, value); } catch {} };
   const system = matchMedia('(prefers-color-scheme: dark)');
-  let mode = valid(read(key)) ? read(key) : system.matches ? 'dark' : 'light';
+  let mode = valid(read(key)) ? read(key) : valid(read(lastKey)) ? read(lastKey) : system.matches ? 'dark' : 'light';
   let user = null, ready = false, revision = 0, generation = 0;
   let api = null, reference = null, writing = false, queued = null;
   const style = document.createElement('style');
@@ -66,6 +67,7 @@
   status.setAttribute('role', 'status');
   function apply(value) {
     mode = value;
+    save(lastKey, value);
     document.documentElement.dataset.theme = value;
     document.documentElement.style.colorScheme = value;
     button.textContent = value === 'dark' ? '☀' : '☾';
