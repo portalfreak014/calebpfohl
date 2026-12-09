@@ -1,7 +1,8 @@
 (function () {
   'use strict';
-  var KEY = 'as2-packs-off';
-  function off() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  // Packs are OFF by default. The ids the user turned on are stored here.
+  var KEY = 'as2-packs-on';
+  function on() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
 
   var TF = [
     ['T','Operation Desert Shield came at the direct request of King Fahd of Saudi Arabia.'],
@@ -85,7 +86,7 @@
   ];
 
   var PACKS = [
-    { id: 'core', name: 'Course modules (M1\u2013M11)', by: '', note: 'Original module question bank' },
+    { id: 'core', name: 'AI-generated module quizzes (M1\u2013M11)', by: '', note: 'Original module question bank' },
     {
       id: 'rs5-area-studies-s2',
       name: 'Area Studies Test Semester 2',
@@ -100,19 +101,32 @@
     }
   ];
 
-  var o = off();
+  // Which pack ids are on (nothing is on by default).
+  function onIds() { return on(); }
+  function allIds() { return (window.AS2_PACKS || PACKS).map(function (p) { return p.id; }); }
+  function offIds() { var o = onIds(); return allIds().filter(function (id) { return o.indexOf(id) < 0; }); }
+
+  // The page that lists the briefs, and any direct link to a single module quiz, need every module available.
+  // Only the general quiz (module=all) is limited to the packs that are switched on.
+  var sp = '';
+  try { sp = new URLSearchParams(location.search).get('module') || ''; } catch (e) {}
+  var everything = !!document.getElementById('mods') || (sp !== '' && sp !== 'all');
+
   var core = window.AS2 || [];
-  var out = (o.indexOf('core') >= 0 ? [] : core).concat(
-    PACKS.filter(function (p) { return p.mod && o.indexOf(p.id) < 0; }).map(function (p) { return p.mod; })
+  var chosen = onIds();
+  var out = ((everything || chosen.indexOf('core') >= 0) ? core : []).concat(
+    PACKS.filter(function (p) { return p.mod && (everything || chosen.indexOf(p.id) >= 0); }).map(function (p) { return p.mod; })
   );
 
   window.AS2_CORE = core;
   window.AS2 = out;
   window.AS2_PACKS = PACKS;
-  window.as2PackOff = function () { return o.slice(); };
-  window.as2SetPack = function (id, on) {
-    var cur = off().filter(function (x) { return x !== id; });
-    if (!on) cur.push(id);
+  // as2Off: ids that are currently off (used for the chips). as2PackOff: used when loading packs, empty when everything is loaded.
+  window.as2Off = offIds;
+  window.as2PackOff = function () { return everything ? [] : offIds(); };
+  window.as2SetPack = function (id, turnOn) {
+    var cur = onIds().filter(function (x) { return x !== id; });
+    if (turnOn) cur.push(id);
     try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {}
   };
 })();

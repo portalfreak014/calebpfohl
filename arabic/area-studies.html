@@ -17,7 +17,9 @@
     .chip.on .nm::before{content:'\2713\00a0';}
     .chip:hover,.chip:focus-visible{border-color:var(--p,#6750a4);box-shadow:inset 0 0 0 1.5px var(--p,#6750a4);background-color:rgb(103 80 164 / .16);background-color:color-mix(in srgb,var(--p,#6750a4) 20%,transparent);}
     .chip-status{display:block;margin:0 0 10px;font-size:.76rem;color:var(--v,#49454f);}
+    .chip-hint{display:block;margin:6px 0 0;font-size:.8rem;font-weight:700;color:var(--p,#6750a4);}
     .btn.off{opacity:.4;pointer-events:none;cursor:default;}
+    .label-sub{display:block;margin:-4px 0 12px;font-size:.8rem;font-weight:500;color:var(--v,#49454f);}
   </style>
 </head>
 <body>
@@ -41,19 +43,21 @@
     <section class="hero">
       <p class="eyebrow">Your study space</p>
       <h1>Area Studies 2</h1>
-      <p>Quizzes by module. About 20% of questions are fill in the blank. Comprehension checks (M5, M8, M12) are not included.</p>
+      <p>Fursa Briefs and quizzes by module. About 20% of questions are fill in the blank. Comprehension checks (M5, M8, M12) are not included.</p>
     </section>
 
     <div class="body">
       <section class="general" aria-labelledby="gen-title">
         <strong id="gen-title">General quiz</strong>
-        <small>Choose which question packs to draw from, then start.</small>
+        <small>Select the packs you want to draw questions from, then start.</small>
+        <span class="chip-hint" id="chip-hint"></span>
         <div class="chips" id="chips" role="group" aria-label="Question packs"></div>
         <small class="chip-status" id="chip-status" aria-live="polite"></small>
         <div class="acts" id="gen-acts"></div>
       </section>
 
-      <h2 class="label">Module quizzes</h2>
+      <h2 class="label">Fursa Briefs</h2>
+      <small class="label-sub">Study notes for each module. Every brief links to its own AI-generated module quiz.</small>
       <div class="mods" id="mods"></div>
     </div>
 
@@ -73,17 +77,19 @@
     const dead = (text, alt) => `<span class="btn${alt ? ' alt' : ''} off" aria-disabled="true">${text}</span>`;
     const count = m => m.mc.length + m.fb.length;
     const sum = mods => mods.reduce((s, m) => s + count(m), 0);
-    const groups = (P.length ? P : [{ id: 'core', name: 'Course modules (M1\u2013M11)', by: '' }]).map(p => {
+    const offList = () => (window.as2Off ? window.as2Off() : []);
+    // Quizlet packs first, the AI-generated module quizzes always last.
+    const groups = (P.length ? P : [{ id: 'core', name: 'AI-generated module quizzes (M1\u2013M11)', by: '' }]).map(p => {
       const mods = p.mod ? [p.mod] : core;
       return { id: p.id, name: p.name, by: p.by ? 'by ' + p.by : 'AI-generated', mods, size: sum(mods) };
-    });
-    const offList = () => { try { return JSON.parse(localStorage.getItem('as2-packs-off') || '[]'); } catch (e) { return []; } };
+    }).sort((a, b) => (a.id === 'core') - (b.id === 'core'));
 
-    document.getElementById('mods').innerHTML = groups.map(g => g.mods.map(m => `<div class="mod" data-pack="${g.id}">
+    // Briefs are always shown, whatever packs are selected. Each links straight to its module quiz.
+    document.getElementById('mods').innerHTML = core.map(m => `<div class="mod">
         <span class="num">${m.n}</span>
         <span><span class="t">${m.t}</span><span class="m">${m.s}</span></span>
         <div class="acts">${link('area-studies-quiz.html?module=' + m.id + '&n=5', '5 questions')}${link('area-studies-quiz.html?module=' + m.id + '&n=all', 'All ' + count(m), true)}</div>
-      </div>`).join('')).join('');
+      </div>`).join('');
 
     const chips = document.getElementById('chips');
     groups.forEach(g => {
@@ -109,12 +115,12 @@
         const chip = chips.querySelector('[data-id="' + g.id + '"]');
         chip.classList.toggle('on', on);
         chip.setAttribute('aria-pressed', on);
-        document.querySelectorAll('.mod[data-pack="' + g.id + '"]').forEach(r => { r.style.display = on ? '' : 'none'; });
         if (on) { picked++; total += g.size; }
       });
+      document.getElementById('chip-hint').textContent = picked ? '' : 'Select the pack(s) you want to quiz on.';
       document.getElementById('chip-status').textContent = picked
         ? picked + ' of ' + groups.length + ' packs selected \u00b7 ' + total + ' questions'
-        : 'No packs selected \u2014 turn one on to start a quiz.';
+        : 'No packs selected yet.';
       document.getElementById('gen-acts').innerHTML = total
         ? link('area-studies-quiz.html?module=all&n=25', '25-question mix') + link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true)
         : dead('25-question mix') + dead('All 0 questions', true);
