@@ -36,6 +36,8 @@
     /* Bottom row: the auth button stretches to fill the space, the X sits to its right. */
     #fursa-settings-dialog .fs-actions {display:flex;align-items:center;gap:8px;}
     #fursa-settings-close {flex:0 0 auto;width:48px;height:48px;padding:0;border:1.5px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:50%;background:transparent;color:inherit;font-size:26px;line-height:1;cursor:pointer;}
+    #fursa-settings-methods {display:block;margin:0 0 12px;padding:9px 16px;border:1.5px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:999px;background:transparent;color:inherit;font:700 .85rem system-ui;cursor:pointer;}
+    #fursa-settings-methods[hidden] {display:none;}
     #fursa-settings-dialog .fs-options {display:grid;gap:8px;}
     #fursa-settings-dialog .fs-opt {display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:16px;cursor:pointer;}
     #fursa-settings-dialog .fs-opt:has(input:checked) {border-color:var(--primary,var(--p,#6750a4));box-shadow:inset 0 0 0 1px var(--primary,var(--p,#6750a4));}
@@ -61,7 +63,7 @@
   const FONT_NAMES = {system: 'Default', noto: 'Noto Sans Arabic'};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  let dialog = null, radios = [], authButton = null, statusEl = null, accountEl = null, whereEl = null, previewLabel = null, opener = null;
+  let dialog = null, radios = [], authButton = null, methodsButton = null, statusEl = null, accountEl = null, whereEl = null, previewLabel = null, opener = null;
   let account = null, ready = false, busy = false, failed = false, closing = false, closeTimer = 0;
 
   const currentFont = () => (window.UADTheme && window.UADTheme.getFont ? window.UADTheme.getFont() : (document.documentElement.dataset.font || 'noto'));
@@ -73,11 +75,16 @@
 
   function renderAccount() {
     if (!dialog) return;
-    whereEl.textContent = account ? 'Settings are saved to your account.' : 'Settings are saved on this device. Log in to save them to your account.';
+    whereEl.textContent = account ? 'Settings are saved to your account.' : 'Settings are saved on this device. Sign up or log in to save them to your account.';
     accountEl.textContent = account ? 'Signed in as ' + (account.email || account.displayName || 'your account') + '.' : 'You are not signed in.';
-    authButton.textContent = busy ? 'Please wait\u2026' : failed ? 'Sign-in unavailable' : !ready ? 'Loading sign-in\u2026' : account ? 'Log out' : 'Log in with Google';
+    authButton.textContent = busy ? 'Please wait\u2026' : failed ? 'Sign-in unavailable' : !ready ? 'Loading sign-in\u2026' : account ? 'Log out' : 'Sign up / Log in';
     authButton.disabled = busy || !ready || failed;
+    methodsButton.hidden = !account;
   }
+
+  const openCard = (opts) => import('./auth-card.js')
+    .then(card => card.openAuthCard(opts))
+    .catch(error => { console.error('Login card could not load:', error); if (statusEl) statusEl.textContent = 'Login could not load. Please reload and try again.'; });
 
   const setGear = on => { if (opener && opener.isConnected) opener.classList.toggle('fs-gear-turned', on); };
 
@@ -112,6 +119,7 @@
       </div>
       <h3>Account</h3>
       <p id="fursa-settings-account"></p>
+      <button id="fursa-settings-methods" type="button" hidden>Sign-in methods</button>
       <div class="fs-actions">
         <button id="fursa-settings-auth" type="button" disabled>Loading sign-in\u2026</button>
         <button id="fursa-settings-close" type="button" aria-label="Close settings">\u00d7</button>
@@ -120,6 +128,7 @@
     document.body.append(dialog);
     radios = [...dialog.querySelectorAll('input[name=fursa-font]')];
     authButton = dialog.querySelector('#fursa-settings-auth');
+    methodsButton = dialog.querySelector('#fursa-settings-methods');
     statusEl = dialog.querySelector('#fursa-settings-status');
     accountEl = dialog.querySelector('#fursa-settings-account');
     whereEl = dialog.querySelector('#fursa-settings-where');
@@ -150,15 +159,18 @@
       if (opener && opener.isConnected) opener.focus();
     });
 
+    methodsButton.addEventListener('click', () => openCard({ mode: 'signup', source: methodsButton }));
+
     authButton.addEventListener('click', async () => {
-      if (!ready || busy || !window.FursaAccountAuth) return;
+      if (!ready || busy) return;
+      if (!account) { openCard({ mode: 'signup', source: authButton }); return; }
+      if (!window.FursaAccountAuth) return;
       busy = true; statusEl.textContent = ''; renderAccount();
       try {
-        if (account) await window.FursaAccountAuth.signOut();
-        else await window.FursaAccountAuth.signIn();
+        await window.FursaAccountAuth.signOut();
       } catch (error) {
         console.error('Settings account action failed:', error);
-        statusEl.textContent = error.code === 'auth/popup-closed-by-user' ? 'Sign-in cancelled.' : error.code === 'auth/popup-blocked' ? 'Your browser blocked the login window. Allow popups for this site and try again.' : 'Could not complete that. Please try again.';
+        statusEl.textContent = 'Could not log out. Please try again.';
       } finally { busy = false; renderAccount(); }
     });
     syncRadios();

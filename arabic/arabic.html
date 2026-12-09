@@ -182,6 +182,24 @@
 
     .heading .hint { margin:0; }
 
+    .glink {
+      display:grid;
+      grid-template-columns:44px minmax(0,1fr) auto;
+      align-items:center;
+      gap:12px;
+      min-height:78px;
+      padding:14px;
+      border:1px solid var(--ov);
+      border-radius:var(--r);
+      background:var(--s);
+      color:inherit;
+      text-decoration:none;
+    }
+
+    .glink:hover { background:var(--sl); }
+
+    .glink .go { color:var(--v); }
+
     .mode {
       display:grid;
       grid-template-columns:repeat(2,minmax(0,1fr));
@@ -594,9 +612,20 @@
       <p class="eyebrow">Your study space</p>
       <h1>(Unofficial) UAD Study Companion</h1>
       <p>Choose a unit, then work through a chapter at a time.</p>
-      <a class="button" id="start" href="quiz.html?unit=unit6&chapter=ch26">
-        Start studying
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+      <a class="button" id="start" href="#">
+        <span id="start-label">Sign up</span>
+        <span class="material-symbols-rounded" id="start-icon" aria-hidden="true">person_add</span>
+      </a>
+    </section>
+
+    <section class="section">
+      <a class="glink" href="glossary.html">
+        <span class="uicon material-symbols-rounded" aria-hidden="true">menu_book</span>
+        <span>
+          <span class="utitle">Glossary</span>
+          <span class="umeta">Terms and definitions</span>
+        </span>
+        <span class="material-symbols-rounded go" aria-hidden="true">arrow_forward</span>
       </a>
     </section>
 
@@ -679,7 +708,14 @@
 
     const units = document.querySelector('#units');
     const start = document.querySelector('#start');
+    const startLabel = document.querySelector('#start-label');
+    const startIcon = document.querySelector('#start-icon');
     const progressMenuButton = document.querySelector('#progress-menu-button');
+
+    // Signed-out visitors see Sign up. A saved hint avoids a flash of the wrong button for signed-in users.
+    const SIGNED_IN_HINT = 'fursa:signed-in-hint';
+    let signedIn = false;
+    try { signedIn = localStorage.getItem(SIGNED_IN_HINT) === '1'; } catch (err) {}
 
     function chapterKey(chapterId) {
       return mode === 'en-to-ar' ? `${chapterId}:en-to-ar` : chapterId;
@@ -749,6 +785,17 @@
     }
 
     function updateStartLink() {
+      if (!signedIn) {
+        start.href = '#';
+        startLabel.textContent = 'Sign up';
+        startIcon.textContent = 'person_add';
+        return;
+      }
+
+      start.href = 'quiz.html?unit=unit6&chapter=ch26';
+      startLabel.textContent = 'Start studying';
+      startIcon.textContent = 'arrow_forward';
+
       if (!window.ProgressStore || !window.UnitsManifest) return;
 
       const lastActive = window.ProgressStore.getProfile().lastActive;
@@ -759,8 +806,22 @@
       const lastMode = lastActive.chapterId.endsWith(':en-to-ar') ? 'en-to-ar' : 'ar-to-en';
 
       start.href = `quiz.html?unit=${encodeURIComponent(lastActive.unitId)}&chapter=${encodeURIComponent(cleanChapterId)}${lastMode === 'en-to-ar' ? '&mode=en-to-ar' : ''}`;
-      start.firstChild.textContent = 'Continue studying ';
+      startLabel.textContent = 'Continue studying';
     }
+
+    start.addEventListener('click', event => {
+      if (signedIn) return;
+      event.preventDefault();
+      import('./auth-card.js')
+        .then(card => card.openAuthCard({ mode: 'signup', source: start }))
+        .catch(error => console.error('Login card could not load:', error));
+    });
+
+    window.addEventListener('firebase-auth-state-changed', event => {
+      signedIn = !!(event.detail && event.detail.user);
+      try { localStorage.setItem(SIGNED_IN_HINT, signedIn ? '1' : '0'); } catch (err) {}
+      updateStartLink();
+    });
 
     function render() {
       document.querySelector('#ar').classList.toggle('active', mode === 'ar-to-en');
