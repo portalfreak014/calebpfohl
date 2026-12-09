@@ -43,13 +43,13 @@
     <section class="hero">
       <p class="eyebrow">Your study space</p>
       <h1>Area Studies 2</h1>
-      <p>Fursa Briefs and quizzes by module. About 20% of questions are fill in the blank. Comprehension checks (M5, M8, M12) are not included.</p>
+      <p>Fursa Briefs, quizzes and flashcards by module. About 20% of quiz questions are fill in the blank. Comprehension checks (M5, M8, M12) are not included.</p>
     </section>
 
     <div class="body">
       <section class="general" aria-labelledby="gen-title">
-        <strong id="gen-title">General quiz</strong>
-        <small>Select the packs you want to draw questions from, then start.</small>
+        <strong id="gen-title">General quiz and flashcards</strong>
+        <small>Select the packs you want to draw from, then start a quiz or flashcards.</small>
         <span class="chip-hint" id="chip-hint"></span>
         <div class="chips" id="chips" role="group" aria-label="Question packs"></div>
         <small class="chip-status" id="chip-status" aria-live="polite"></small>
@@ -57,7 +57,7 @@
       </section>
 
       <h2 class="label">Fursa Briefs</h2>
-      <small class="label-sub">Study notes for each module. Every brief links to its own AI-generated module quiz.</small>
+      <small class="label-sub">Study notes for each module. Every brief links to its own quiz and flashcards.</small>
       <div class="mods" id="mods"></div>
     </div>
 
@@ -84,11 +84,11 @@
       return { id: p.id, name: p.name, by: p.by ? 'by ' + p.by : 'AI-generated', mods, size: sum(mods) };
     }).sort((a, b) => (a.id === 'core') - (b.id === 'core'));
 
-    // Briefs are always shown, whatever packs are selected. Each links straight to its module quiz.
+    // Briefs are always shown, whatever packs are selected. Each links straight to its module quiz and flashcards.
     document.getElementById('mods').innerHTML = core.map(m => `<div class="mod">
         <span class="num">${m.n}</span>
         <span><span class="t">${m.t}</span><span class="m">${m.s}</span></span>
-        <div class="acts">${link('area-studies-quiz.html?module=' + m.id + '&n=5', '5 questions')}${link('area-studies-quiz.html?module=' + m.id + '&n=all', 'All ' + count(m), true)}</div>
+        <div class="acts">${link('area-studies-quiz.html?module=' + m.id + '&n=5', '5 questions')}${link('area-studies-quiz.html?module=' + m.id + '&n=all', 'All ' + count(m), true)}${link('area-studies-flashcards.html?module=' + m.id, 'Flashcards', true)}</div>
       </div>`).join('');
 
     const chips = document.getElementById('chips');
@@ -122,8 +122,8 @@
         ? picked + ' of ' + groups.length + ' packs selected \u00b7 ' + total + ' questions'
         : 'No packs selected yet.';
       document.getElementById('gen-acts').innerHTML = total
-        ? link('area-studies-quiz.html?module=all&n=25', '25-question mix') + link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true)
-        : dead('25-question mix') + dead('All 0 questions', true);
+        ? link('area-studies-quiz.html?module=all&n=25', '25-question mix') + link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true) + link('area-studies-flashcards.html?module=all', 'Flashcards', true)
+        : dead('25-question mix') + dead('All 0 questions', true) + dead('Flashcards', true);
     }
 
     chips.addEventListener('click', e => {

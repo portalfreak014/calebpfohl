@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-firebase-auth-ui="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6750a4">
+  <title>Area Studies 2 Flashcards — Fursa | فرصة</title>
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="area-studies.css">
+  <style>
+    .app{padding-bottom:calc(32px + env(safe-area-inset-bottom));}
+    .qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:max(0px,env(safe-area-inset-top));}
+    .qhead h1{margin:8px 0;}
+    .qclose{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;color:var(--v);text-decoration:none;}
+    .qclose:hover{background:rgb(29 27 32 / .08);}
+    .qclose svg{width:26px;height:26px;fill:currentColor;}
+    @media(max-width:699px){
+      .app{padding-bottom:calc(104px + env(safe-area-inset-bottom));}
+      .qclose{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;width:56px;height:56px;background:var(--pc);color:var(--opc);box-shadow:0 3px 10px rgb(0 0 0 / .3);}
+      .qclose svg{width:28px;height:28px;}
+    }
+    .fc-scene{perspective:1100px;margin:6px 0 10px;}
+    .fc-card{display:grid;width:100%;min-height:260px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);}
+    .fc-card.flipped{transform:rotateY(180deg);}
+    .fc-face{grid-area:1 / 1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;padding:26px 22px;border:1px solid var(--ov);border-radius:var(--r);background:var(--sl);-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+    .fc-back{background:var(--pc);color:var(--opc);border-color:transparent;transform:rotateY(180deg);}
+    .fc-tag{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--v);}
+    .fc-back .fc-tag{color:var(--opc);opacity:.8;}
+    .fc-text{font-size:1.2rem;font-weight:700;line-height:1.5;overflow-wrap:anywhere;}
+    .fc-known{font-size:.72rem;font-weight:800;color:var(--p);}
+    .fc-hint{margin:0 0 14px;text-align:center;color:var(--v);font-size:.78rem;}
+    .fc-ctl{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;}
+    .fc-ctl .btn{width:100%;}
+    .fc-ctl .fc-back-btn{width:46px;min-width:46px;padding:0;}
+    .fc-ctl .btn:disabled{opacity:.4;cursor:default;}
+    .fc-opts{display:grid;gap:8px;margin-top:18px;}
+    .fc-opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ov);border-radius:14px;font-size:.85rem;font-weight:700;cursor:pointer;}
+    .fc-opt input{width:20px;height:20px;margin:0;accent-color:var(--p);flex-shrink:0;}
+    @media(prefers-reduced-motion:reduce){.fc-card{transition:none;}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="qhead">
+      <h1 id="title">Flashcards</h1>
+      <a class="qclose" href="area-studies.html" aria-label="Close flashcards">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </a>
+    </div>
+    <div id="fc" aria-live="polite"></div>
+  </main>
+
+  <script src="area-studies-data.js"></script>
+  <script src="area-studies-packs.js"></script>
+  <script src="area-studies-packs-2.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const modId = params.get('module') || 'all';
+    const D = window.AS2 || [];
+    const root = document.getElementById('fc');
+    const mods = modId === 'all' ? D : D.filter(m => m.id === modId);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+    const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const readJSON = (key, fallback) => { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } };
+    const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
+
+    const KNOWN_KEY = 'as2-fc-known';
+    const OPT_KEY = 'as2-fc-opts';
+    const known = new Set(readJSON(KNOWN_KEY, []));
+    const opts = Object.assign({ shuffle: true, hideKnown: false }, readJSON(OPT_KEY, {}));
+
+    document.getElementById('title').textContent = modId === 'all' ? 'Area Studies flashcards' : (mods[0] ? mods[0].n + ': ' + mods[0].t : 'Flashcards');
+
+    // One card per question. Multiple choice shows the question and the right answer, fill-in shows the blank and its answer.
+    // On the original module banks, multiple-choice questions that repeat a fill-in answer are skipped so the same fact is not shown twice.
+    function buildAll() {
+      const seen = new Set(), cards = [];
+      const add = card => {
+        const key = card.m + '|' + card.q;
+        const dupe = card.q.toLowerCase().replace(/[^a-z0-9]+/g, '');
+        if (seen.has(dupe)) return;
+        seen.add(dupe);
+        card.k = key;
+        cards.push(card);
+      };
+      mods.forEach(m => {
+        let mc = m.mc.slice();
+        if (!m.pack) {
+          const patterns = [];
+          m.fb.forEach(x => {
+            new Set([x[1]].concat(x[2] || [])).forEach(a => {
+              const term = String(a).trim().toLowerCase();
+              if (term.length >= 3 || /^\d+$/.test(term)) patterns.push(new RegExp('(^|[^a-z0-9])' + escapeRe(term) + '($|[^a-z0-9])'));
+            });
+          });
+          mc = mc.filter(x => { const text = (String(x[0]) + ' ' + String(x[1])).toLowerCase(); return !patterns.some(p => p.test(text)); });
+        }
+        mc.forEach(x => add({ m: m.n, q: String(x[0]), a: String(x[1]), tf: x[1] === 'True' || x[1] === 'False' }));
+        m.fb.forEach(x => add({ m: m.n, q: String(x[0]), a: String(x[1]), tf: false }));
+      });
+      return cards;
+    }
+
+    const all = buildAll();
+    let deck = [], i = 0, got = 0, again = [];
+
+    function begin(list) {
+      deck = list; i = 0; got = 0; again = [];
+      if (!deck.length) { empty(); return; }
+      show();
+    }
+
+    function start() {
+      let list = all.slice();
+      if (opts.hideKnown) list = list.filter(c => !known.has(c.k));
+      begin(opts.shuffle ? shuffle(list) : list);
+    }
+
+    function empty() {
+      root.replaceChildren();
+      const card = el('div', 'card');
+      if (!all.length) {
+        card.append(el('p', 'q', 'No cards to show.'), el('p', 'm', modId === 'all' ? 'No packs are selected. Pick packs on the Area Studies page, then open flashcards again.' : 'This module has no cards.'));
+      } else {
+        card.append(el('p', 'q', 'You have mastered every card in this deck.'), el('p', 'm', 'Turn off "Hide cards I already know" to review them again.'));
+        const b = el('button', 'btn', 'Show all cards'); b.type = 'button';
+        b.addEventListener('click', () => { opts.hideKnown = false; save(OPT_KEY, opts); start(); });
+        card.append(b);
+      }
+      const back = el('a', 'btn alt', 'Back to Area Studies'); back.href = 'area-studies.html'; back.style.marginTop = '14px';
+      card.append(back);
+      root.append(card);
+    }
+
+    function options() {
+      const wrap = el('div', 'fc-opts');
+      const make = (key, label) => {
+        const lab = el('label', 'fc-opt'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!opts[key];
+        cb.addEventListener('change', () => { opts[key] = cb.checked; save(OPT_KEY, opts); start(); });
+        lab.append(cb, el('span', '', label)); return lab;
+      };
+      wrap.append(make('shuffle', 'Shuffle cards'), make('hideKnown', 'Hide cards I already know'));
+      return wrap;
+    }
+
+    function flip(card, front, back) {
+      const on = card.classList.toggle('flipped');
+      front.setAttribute('aria-hidden', String(on));
+      back.setAttribute('aria-hidden', String(!on));
+    }
+
+    function show() {
+      const c = deck[i];
+      const meta = el('div', 'meta');
+      meta.append(el('span', '', 'Card ' + (i + 1) + ' of ' + deck.length), el('span', 'badge', c.m));
+      const prog = el('div', 'prog'); const bar = el('i'); bar.style.width = (i / deck.length * 100) + '%'; prog.append(bar);
+
+      const scene = el('div', 'fc-scene');
+      const card = el('button', 'fc-card'); card.type = 'button'; card.setAttribute('aria-label', 'Flip card');
+      const front = el('div', 'fc-face fc-front');
+      front.append(el('span', 'fc-tag', c.tf ? 'True or false?' : 'Question'), el('span', 'fc-text', c.q));
+      if (known.has(c.k)) front.append(el('span', 'fc-known', 'Mastered'));
+      const back = el('div', 'fc-face fc-back'); back.setAttribute('aria-hidden', 'true');
+      back.append(el('span', 'fc-tag', 'Answer'), el('span', 'fc-text', c.a));
+      card.append(front, back);
+      card.addEventListener('click', () => flip(card, front, back));
+      scene.append(card);
+
+      const hint = el('p', 'fc-hint', 'Tap the card to flip it, then mark how you did.');
+
+      const ctl = el('div', 'fc-ctl');
+      const prev = el('button', 'btn alt fc-back-btn'); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous card'); prev.disabled = i === 0;
+      const icon = el('span', 'material-symbols-rounded', 'undo'); icon.setAttribute('aria-hidden', 'true'); prev.append(icon);
+      prev.addEventListener('click', () => { if (i > 0) { i--; show(); } });
+      const learn = el('button', 'btn alt', 'Still learning'); learn.type = 'button';
+      const knew = el('button', 'btn', 'Got it'); knew.type = 'button';
+      learn.addEventListener('click', () => mark(false));
+      knew.addEventListener('click', () => mark(true));
+      ctl.append(prev, learn, knew);
+
+      root.replaceChildren(el('div', 'card', ''), options());
+      const holder = root.firstChild;
+      holder.append(meta, prog, scene, hint, ctl);
+      card.focus({ preventScroll: true });
+    }
+
+    function mark(knew) {
+      const c = deck[i];
+      if (knew) { got++; known.add(c.k); } else { again.push(c); known.delete(c.k); }
+      save(KNOWN_KEY, [...known]);
+      i++;
+      i < deck.length ? show() : results();
+    }
+
+    function results() {
+      const holder = el('div', 'card');
+      holder.append(el('div', 'meta', 'Deck finished'), el('p', 'score', got + ' / ' + deck.length + ' got it'));
+      if (again.length) holder.append(el('p', 'm', again.length + ' card' + (again.length === 1 ? '' : 's') + ' still to learn.'));
+      const acts = el('div', 'acts'); acts.style.marginTop = '18px';
+      if (again.length) {
+        const review = el('button', 'btn', 'Review still learning'); review.type = 'button';
+        review.addEventListener('click', () => begin(shuffle(again)));
+        acts.append(review);
+      }
+      const restart = el('button', 'btn' + (again.length ? ' alt' : ''), 'Start over'); restart.type = 'button'; restart.addEventListener('click', start);
+      const reset = el('button', 'btn alt', 'Reset mastered'); reset.type = 'button';
+      reset.addEventListener('click', () => { known.clear(); save(KNOWN_KEY, []); start(); });
+      const back = el('a', 'btn alt', 'All quizzes'); back.href = 'area-studies.html';
+      acts.append(restart, reset, back);
+      holder.append(acts);
+      root.replaceChildren(holder, options());
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!deck.length || e.target.closest('input')) return;
+      if (e.key === 'ArrowLeft' && i > 0 && root.querySelector('.fc-card')) { i--; show(); }
+      else if (e.key === 'ArrowRight' && i + 1 < deck.length && root.querySelector('.fc-card')) { i++; show(); }
+    });
+
+    start();
+  </script>
+  <script type="module" src="./firebase-auth.js"></script>
+</body>
+</html>
