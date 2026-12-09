@@ -20,6 +20,7 @@
   // Scripts: put a text file per podcast in arabic/audio/scripts/ named m1.txt, m2.txt ... m11.txt, overall.txt (.md also works).
   const scriptUrls = key => ['audio/scripts/' + key + '.txt', 'audio/scripts/' + key + '.md'];
   const keyOf = n => String(n || '').trim().toLowerCase();
+  const DEFAULT_VOLUME = 0.7;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -49,9 +50,12 @@
     .pod-range::-moz-range-track{height:20px;background:transparent;}
     .pod-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:3px;border:0;border-radius:50%;background:var(--p,#6750a4);box-shadow:0 0 0 2px var(--pc,#e9ddff);}
     .pod-range::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--p,#6750a4);box-shadow:0 0 0 2px var(--pc,#e9ddff);}
-    .pod-mute{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;}
+    .pod-volgrp{display:flex;align-items:center;flex:0 1 auto;gap:2px;max-width:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-width .28s ease,opacity .2s ease,visibility 0s .28s;}
+    .pod-row.open .pod-volgrp{max-width:170px;opacity:1;visibility:visible;margin-right:2px;transition:max-width .28s ease,opacity .28s ease .08s,visibility 0s 0s;}
+    .pod-mute{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;}
     .pod-mute .material-symbols-rounded{font-size:20px;}
-    .pod-vol{flex:0 1 96px;}
+    .pod-vol{flex:0 0 clamp(52px,15vw,104px);width:clamp(52px,15vw,104px);}
+    @media (max-width:440px){.pod-vol{display:none;}}
     .pod-script-btn{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.9;}
     .pod-script-btn:hover,.pod-mute:hover{background:rgb(127 127 127 / .22);}
     .pod-script-btn[aria-expanded=true]{background:rgb(127 127 127 / .28);}
@@ -61,7 +65,7 @@
     .pod-script-txt{box-sizing:border-box;max-height:220px;margin-top:12px;padding-top:10px;border-top:1px solid rgb(127 127 127 / .35);overflow:auto;font-size:.85rem;line-height:1.55;white-space:pre-wrap;user-select:text;-webkit-user-select:text;}
     .pod-msg{position:fixed;left:50%;bottom:120px;z-index:90;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;background:var(--ink,#1c1b1f);color:var(--s,#fffbfe);font-size:.85rem;font-weight:600;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .2s ease;}
     .pod-msg.on{opacity:1;}
-    @media (prefers-reduced-motion:reduce){.pod-info,.pod-ctl,.pod-row.open .pod-info,.pod-row.open .pod-ctl,.pod-script{transition:none !important;}}
+    @media (prefers-reduced-motion:reduce){.pod-info,.pod-ctl,.pod-volgrp,.pod-row.open .pod-info,.pod-row.open .pod-ctl,.pod-row.open .pod-volgrp,.pod-script{transition:none !important;}}
   `;
   document.head.append(style);
 
@@ -73,7 +77,7 @@
   audio.preload = 'none';
   let vol = NaN;
   try { vol = parseFloat(localStorage.getItem('fursa-pod-vol')); } catch (e) {}
-  if (!(vol >= 0 && vol <= 1)) vol = 1;
+  if (!(vol >= 0 && vol <= 1)) vol = DEFAULT_VOLUME;
   audio.volume = vol;
   let current = null;
   const rows = new Set();
@@ -95,8 +99,9 @@
       r.icon.textContent = playing ? 'pause' : 'play_arrow';
       r.btn.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + r.label);
       const level = audio.muted ? 0 : audio.volume;
-      r.vol.input.value = Math.round(level * 100);
-      r.vol.prog.style.width = Math.round(level * 100) + '%';
+      const lv = Math.round(level * 100);
+      if (!r.volDrag) r.vol.input.value = lv;
+      r.vol.prog.style.width = (r.volDrag ? r.vol.input.value : lv) + '%';
       r.muteIcon.textContent = level === 0 ? 'volume_off' : level < 0.5 ? 'volume_down' : 'volume_up';
       if (!mine) return;
       r.cur.textContent = fmt(t);
@@ -123,11 +128,11 @@
     refresh();
   }
 
-  function makeTrack() {
+  function makeTrack(max) {
     const wrap = el('div', 'pod-track');
     const buf = el('div', 'pod-buf'), prog = el('div', 'pod-prog');
     const input = document.createElement('input');
-    input.type = 'range'; input.className = 'pod-range'; input.min = 0; input.max = 1000; input.step = 1; input.value = 0;
+    input.type = 'range'; input.className = 'pod-range'; input.min = 0; input.max = max; input.step = 1; input.value = 0;
     wrap.append(el('div', 'pod-bar'), buf, prog, input);
     return { wrap, buf, prog, input };
   }
@@ -148,7 +153,7 @@
   }
 
   function row(key, label, title, sub) {
-    const r = { key, label, drag: false, seen: false };
+    const r = { key, label, drag: false, volDrag: false, seen: false };
     r.el = el('div', 'pod-row');
 
     r.btn = el('button', 'pod-btn');
@@ -165,7 +170,7 @@
     const line1 = el('div', 'pod-line');
     r.cur = el('span', 'pod-time', '0:00');
     r.dur = el('span', 'pod-time r', '0:00');
-    r.scrub = makeTrack();
+    r.scrub = makeTrack(1000);
     r.scrub.input.setAttribute('aria-label', 'Seek');
     r.scrub.input.addEventListener('pointerdown', () => { r.drag = true; });
     ['pointerup', 'pointercancel', 'change', 'blur'].forEach(type => r.scrub.input.addEventListener(type, () => { r.drag = false; refresh(); }));
@@ -175,29 +180,33 @@
       refresh();
     });
     line1.append(r.cur, r.scrub.wrap, r.dur);
+    ctl.append(line1);
 
-    const line2 = el('div', 'pod-line');
+    const body = el('div', 'pod-body');
+    body.append(info, ctl);
+
+    // Volume sits between the scrubber and the script button.
+    const volGrp = el('div', 'pod-volgrp');
     r.mute = el('button', 'pod-mute');
     r.mute.type = 'button';
     r.mute.setAttribute('aria-label', 'Mute');
     r.muteIcon = icon('volume_up');
     r.mute.append(r.muteIcon);
     r.mute.addEventListener('click', () => { audio.muted = !audio.muted; });
-    r.vol = makeTrack();
+    r.vol = makeTrack(100);
     r.vol.buf.remove();
     r.vol.wrap.classList.add('pod-vol');
     r.vol.input.setAttribute('aria-label', 'Volume');
+    r.vol.input.addEventListener('pointerdown', () => { r.volDrag = true; });
+    ['pointerup', 'pointercancel', 'change', 'blur'].forEach(type => r.vol.input.addEventListener(type, () => { r.volDrag = false; refresh(); }));
     r.vol.input.addEventListener('input', () => {
-      const v = r.vol.input.value / 100;
+      const v = Math.min(1, Math.max(0, Number(r.vol.input.value) / 100));
       audio.muted = false;
       audio.volume = v;
       try { localStorage.setItem('fursa-pod-vol', String(v)); } catch (e) {}
+      refresh();
     });
-    line2.append(r.mute, r.vol.wrap);
-    ctl.append(line1, line2);
-
-    const body = el('div', 'pod-body');
-    body.append(info, ctl);
+    volGrp.append(r.mute, r.vol.wrap);
 
     r.scriptBtn = el('button', 'pod-script-btn');
     r.scriptBtn.type = 'button';
@@ -222,7 +231,7 @@
       txt.textContent = text || 'The script for this podcast has not been added yet.';
     });
 
-    r.el.append(r.btn, body, r.scriptBtn, panel);
+    r.el.append(r.btn, body, volGrp, r.scriptBtn, panel);
     rows.add(r);
     refresh();
     return r.el;
