@@ -118,6 +118,14 @@
   ['timeupdate', 'durationchange', 'loadedmetadata', 'progress', 'seeked', 'volumechange', 'play', 'pause', 'ended', 'emptied'].forEach(type => audio.addEventListener(type, refresh));
   audio.addEventListener('error', () => { say('That podcast could not be played.'); current = null; refresh(); });
 
+  function stop() {
+    audio.pause();
+    current = null;
+    audio.removeAttribute('src');
+    audio.load();
+    refresh();
+  }
+
   function toggle(key) {
     if (current === key) { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); return; }
     const url = src(key);
@@ -241,16 +249,24 @@
   refresh();
 
   // Inside each brief popup: the podcast pill sits at the top and turns into a mini player when played.
+  // Closing the popup stops its podcast.
   new MutationObserver(list => {
-    list.forEach(rec => rec.addedNodes.forEach(node => {
-      if (!(node instanceof HTMLElement) || !node.classList.contains('lm-back')) return;
-      const card = node.querySelector('.lm-card');
-      const body = node.querySelector('.lm-body');
-      if (!card || !body || body.querySelector('.pod-row')) return;
-      const n = (card.getAttribute('aria-label') || '').split(' ')[0];
-      if (!/^M\d+$/i.test(n)) return;
-      body.prepend(row(keyOf(n), n + ' podcast', 'Listen to the ' + n + ' podcast', 'A short discussion of this module.'));
-      refresh();
-    }));
+    list.forEach(rec => {
+      rec.removedNodes.forEach(node => {
+        if (!(node instanceof HTMLElement) || !node.classList.contains('lm-back')) return;
+        if (node.dataset.podKey && current === node.dataset.podKey) stop();
+      });
+      rec.addedNodes.forEach(node => {
+        if (!(node instanceof HTMLElement) || !node.classList.contains('lm-back')) return;
+        const card = node.querySelector('.lm-card');
+        const body = node.querySelector('.lm-body');
+        if (!card || !body || body.querySelector('.pod-row')) return;
+        const n = (card.getAttribute('aria-label') || '').split(' ')[0];
+        if (!/^M\d+$/i.test(n)) return;
+        node.dataset.podKey = keyOf(n);
+        body.prepend(row(keyOf(n), n + ' podcast', 'Listen to the ' + n + ' podcast', 'A short discussion of this module.'));
+        refresh();
+      });
+    });
   }).observe(document.body, { childList: true });
 })();
