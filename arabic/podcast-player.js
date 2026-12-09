@@ -1,4 +1,5 @@
 import { loadManifest, getEpisode, isPublished, safeUrl, dataUrl, esc, chapterTotal, publishedChapters } from './podcast.js';
+import { createMiniPlayer } from './mini-player.js';
 
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -203,7 +204,7 @@ function openEpisode(n) {
   const episode = getEpisode(manifest, n);
   const info = chapterInfo(n);
   const title = episode.title || (info && info.title) || 'Chapter ' + n;
-  const where = info ? esc(info.unitTitle) + ' · ' : '';
+  const where = info ? esc(info.unitTitle) + ' \u00b7 ' : '';
   const host = $('episode');
   if (!isPublished(episode)) {
     host.innerHTML = `<article class='card'><p class='eyebrow'>${where}Chapter ${n}</p><h2>${esc(title)}</h2><p class='muted'>This episode is coming soon.</p></article>`;
@@ -215,7 +216,7 @@ function openEpisode(n) {
   const english = store.get('uad-podcast-english') !== '0';
   let player = '';
   if (audioUrl) {
-    player = `<audio id='audio' controls preload='metadata' src='${esc(audioUrl)}'></audio><div class='row'><label>Speed <select id='rate'><option value='0.75'>0.75x</option><option value='1' selected>1x</option><option value='1.25'>1.25x</option><option value='1.5'>1.5x</option></select></label><label class='check'><input type='checkbox' id='follow' checked> Auto-scroll</label><label class='check'><input type='checkbox' id='english'${english ? ' checked' : ''}> English</label></div>`;
+    player = `<div id='mini-slot'></div><div class='row'><label>Speed <select id='rate'><option value='0.75'>0.75x</option><option value='1' selected>1x</option><option value='1.25'>1.25x</option><option value='1.5'>1.5x</option></select></label><label class='check'><input type='checkbox' id='follow' checked> Auto-scroll</label><label class='check'><input type='checkbox' id='english'${english ? ' checked' : ''}> English</label></div>`;
   } else if (embedUrl) {
     player = `<iframe class='embed' src='${esc(embedUrl)}' title='Podbean player' loading='lazy' allow='autoplay' height='150'></iframe><p class='muted'>Word highlighting needs the direct audio file, so this transcript is not synced.</p>`;
   }
@@ -223,7 +224,14 @@ function openEpisode(n) {
   if (pageUrl) links.push(`<a class='btn' href='${esc(pageUrl)}' target='_blank' rel='noopener noreferrer'>Open on Podbean</a>`);
   if (info && info.available) links.push(`<a class='btn tonal' href='quiz.html?unit=${encodeURIComponent(info.unitId)}&chapter=${encodeURIComponent(info.chapterId)}'>Chapter quiz</a>`);
   host.innerHTML = `<article class='card'><p class='eyebrow'>${where}Chapter ${n}</p><h2>${esc(title)}</h2>${episode.duration ? `<p class='muted'>${esc(episode.duration)}</p>` : ''}${player}${links.length ? `<div class='row'>${links.join('')}</div>` : ''}<h3>Transcript</h3><div id='transcript' class='transcript${english ? '' : ' no-english'}'><p class='muted'>Loading transcript…</p></div></article>`;
-  audio = $('audio');
+  audio = null;
+  const slot = $('mini-slot');
+  if (audioUrl && slot) {
+    audio = new Audio();
+    audio.preload = 'metadata';
+    audio.src = audioUrl;
+    slot.replaceWith(createMiniPlayer(audio, 'Chapter ' + n + ' podcast'));
+  }
   if (audio) {
     const key = 'uad-podcast-pos:ch' + n;
     follow = true;
