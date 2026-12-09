@@ -55,8 +55,6 @@
     html[data-theme=dark] .navin {background:rgb(33 31 38 / .96);}
     html[data-theme=dark] .button {color:var(--on-primary);}
     html[data-theme=dark] tbody tr.additional:hover {background:#3c3546;}
-    html[data-font=system] body,
-    html[data-font=system] body *:not([class*=material-symbols]) {font-family:system-ui,-apple-system,sans-serif!important;}
     #uad-theme-toggle {display:inline-grid;place-items:center;flex-shrink:0;width:44px;height:44px;margin-inline-start:auto;margin-inline-end:6px;border:1px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:50%;background:var(--primary-container,var(--pc,#e9ddff));color:var(--on-primary-container,var(--opc,#21005d));cursor:pointer;font:700 22px/1 system-ui;}
     #uad-theme-toggle:focus-visible {outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}
     #uad-theme-status {position:fixed;left:16px;bottom:160px;z-index:30;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:12px;background:var(--surface-container,var(--sl,#f7f2fa));color:var(--text,var(--ink,#1c1b1f));font:14px/1.4 system-ui;box-shadow:0 2px 12px #0003;}

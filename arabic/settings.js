@@ -5,16 +5,13 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    /* The one font rule for the whole site (settings preview and podcast transcript included).
-       English always uses Noto Sans. Arabic letters are not in Noto Sans, so the browser falls through to the next family,
-       and that is the only thing the Font setting changes. Specificity is high on purpose: it beats page-level
-       font rules (glossary, match, quiz) and the older system-font rule in theme.js. Icon fonts are excluded.
-       Default names real device Arabic fonts (Apple, Windows, Android) instead of system-ui, because system-ui's Arabic font
-       is a clean sans on many devices that looks almost the same as Noto Sans Arabic. */
+    /* The Font setting changes ONLY Arabic text. English is never restyled: no rule below touches an element
+       unless it is marked Arabic (lang=ar, dir=rtl, or tagged .fursa-ar by the script when it contains Arabic letters).
+       Inside those elements English words still use Noto Sans first, so only the Arabic letters switch fonts.
+       Default names real device Arabic fonts (Apple, Windows, Android) instead of system-ui. */
     :root {--fursa-font-stack:"Noto Sans","Noto Sans Arabic",system-ui,sans-serif;}
     html[data-font=system] {--fursa-font-stack:"Noto Sans","Geeza Pro","Segoe UI",Tahoma,"Noto Naskh Arabic","Droid Arabic Naskh",sans-serif;}
-    html[data-font] body,
-    html[data-font] body *:not([class*=material-symbols]):not(code):not(pre):not(kbd) {font-family:var(--fursa-font-stack)!important;}
+    html[data-font] :is([lang=ar],[lang=ar] *,[dir=rtl],[dir=rtl] *,.fursa-ar):not([class*=material-symbols]):not(code):not(pre):not(kbd) {font-family:var(--fursa-font-stack)!important;}
     /* The home-page hero wordmark always stays Noto Sans Arabic, whatever the setting. */
     html[data-font] body #fursa-title [lang=ar] {font-family:"Noto Sans Arabic",sans-serif!important;}
     /* Pop-out: the panel grows out of the button that opened it (same spring and blur as the Study fan) and shrinks back on close.
@@ -248,9 +245,43 @@
     }
   }
 
+  // Tag elements that directly contain Arabic letters so the font setting can reach them (and nothing else).
+  const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+  function tagText(node) {
+    const el = node.parentElement;
+    if (!el || el.classList.contains('fursa-ar') || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+    if (ARABIC.test(node.nodeValue || '')) el.classList.add('fursa-ar');
+  }
+  function tagArabic(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { tagText(root); return; }
+    if (root.nodeType !== 1) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) tagText(n);
+  }
+  let tagQueue = new Set(), tagFrame = 0;
+  function queueTag(node) {
+    tagQueue.add(node);
+    if (tagFrame) return;
+    tagFrame = requestAnimationFrame(() => {
+      tagFrame = 0;
+      const nodes = [...tagQueue];
+      tagQueue = new Set();
+      nodes.forEach(tagArabic);
+    });
+  }
+
   function init() {
     fixNavigation();
     new MutationObserver(fixNavigation).observe(document.body, { childList: true, subtree: true });
+    tagArabic(document.body);
+    new MutationObserver(records => {
+      records.forEach(rec => {
+        if (rec.type === 'characterData') queueTag(rec.target);
+        else rec.addedNodes.forEach(queueTag);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
     Promise.all([import('./firebase-auth.js'), import('https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js')])
       .then(([firebase, api]) => {
         api.onAuthStateChanged(firebase.auth, user => { account = user; ready = true; renderAccount(); },
