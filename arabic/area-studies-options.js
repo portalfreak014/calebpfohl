@@ -56,10 +56,10 @@
   const general = document.querySelector('.general');
   if (!hero || !general) return;
 
-  hero.textContent = 'Quizzes by module, multiple choice by default. You can add fill-in-the-blank questions below. Comprehension checks (M5, M8, M12) are not included.';
+  hero.textContent = 'Fursa Briefs, quizzes and flashcards by module. Quizzes are multiple choice by default; you can add fill-in-the-blank questions in the quiz box. Comprehension checks (M5, M8, M12) are not included.';
 
   const style = document.createElement('style');
-  style.textContent = '.as2-fill{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--ov,#cac4d0);border-radius:15px;background:var(--sl,#f7f2fa);color:var(--ink,#1c1b1f);font-size:.9rem;font-weight:700;cursor:pointer;}.as2-fill input{width:20px;height:20px;margin:0;accent-color:var(--p,#6750a4);flex-shrink:0;}.as2-fill small{display:block;margin-top:2px;color:var(--v,#49454f);font-size:.76rem;font-weight:500;}';
+  style.textContent = '.as2-fill{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px auto 16px;padding:0;max-width:100%;color:var(--ink,#1c1b1f);font-size:.88rem;font-weight:700;text-align:left;cursor:pointer;}.as2-fill input{width:20px;height:20px;margin:0;accent-color:var(--p,#6750a4);flex-shrink:0;cursor:pointer;}.as2-fill small{display:block;margin-top:1px;color:var(--v,#49454f);font-size:.74rem;font-weight:500;}';
   document.head.append(style);
 
   const label = document.createElement('label');
@@ -70,12 +70,15 @@
   const text = document.createElement('span');
   text.textContent = 'Include fill-in-the-blank questions';
   const hint = document.createElement('small');
-  hint.textContent = 'Off by default. Counts below update when you change this.';
+  hint.textContent = 'Off by default. Changes the question counts.';
   text.append(hint);
   label.append(box, text);
   box.addEventListener('change', () => {
     try { localStorage.setItem(KEY, box.checked ? '1' : '0'); } catch (e) {}
     location.reload();
   });
-  general.before(label);
+  // Tucked inside the quiz/flashcards box, just above the start buttons.
+  const acts = document.getElementById('gen-acts');
+  if (acts && general.contains(acts)) acts.before(label);
+  else general.append(label);
 })();

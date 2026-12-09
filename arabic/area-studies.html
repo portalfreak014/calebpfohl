@@ -20,6 +20,9 @@
     .chip-hint{display:block;min-height:1.4em;margin:6px 0 0;font-size:.8rem;font-weight:700;line-height:1.4;color:var(--p,#6750a4);}
     .btn.off{opacity:.4;pointer-events:none;cursor:default;}
     .label-sub{display:block;margin:-4px 0 12px;font-size:.8rem;font-weight:500;color:var(--v,#49454f);}
+    .acts .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+    .acts .btn .material-symbols-rounded{font-size:19px;line-height:1;}
+    .acts .sep{align-self:stretch;width:1px;margin:2px 4px;background:var(--ov,#cac4d0);}
   </style>
 </head>
 <body>
@@ -73,8 +76,11 @@
   <script>
     const P = window.AS2_PACKS || [];
     const core = window.AS2_CORE || window.AS2;
-    const link = (href, text, alt) => `<a class="btn${alt ? ' alt' : ''}" href="${href}">${text}</a>`;
-    const dead = (text, alt) => `<span class="btn${alt ? ' alt' : ''} off" aria-disabled="true">${text}</span>`;
+    const QUIZ_ICON = 'quiz', CARDS_ICON = 'style';
+    const ico = name => name ? `<span class="material-symbols-rounded" aria-hidden="true">${name}</span>` : '';
+    const link = (href, text, alt, icon) => `<a class="btn${alt ? ' alt' : ''}" href="${href}">${ico(icon)}${text}</a>`;
+    const dead = (text, alt, icon) => `<span class="btn${alt ? ' alt' : ''} off" aria-disabled="true">${ico(icon)}${text}</span>`;
+    const SEP = '<span class="sep" aria-hidden="true"></span>';
     const count = m => m.mc.length + m.fb.length;
     const sum = mods => mods.reduce((s, m) => s + count(m), 0);
     const offList = () => (window.as2Off ? window.as2Off() : []);
@@ -88,7 +94,7 @@
     document.getElementById('mods').innerHTML = core.map(m => `<div class="mod">
         <span class="num">${m.n}</span>
         <span><span class="t">${m.t}</span><span class="m">${m.s}</span></span>
-        <div class="acts">${link('area-studies-quiz.html?module=' + m.id + '&n=5', '5 questions')}${link('area-studies-quiz.html?module=' + m.id + '&n=all', 'All ' + count(m), true)}${link('area-studies-flashcards.html?module=' + m.id, 'Flashcards', true)}</div>
+        <div class="acts">${link('area-studies-quiz.html?module=' + m.id + '&n=5', '5 questions', false, QUIZ_ICON)}${link('area-studies-quiz.html?module=' + m.id + '&n=all', 'All ' + count(m), true, QUIZ_ICON)}${link('area-studies-flashcards.html?module=' + m.id, 'Flashcards', true, CARDS_ICON)}</div>
       </div>`).join('');
 
     const chips = document.getElementById('chips');
@@ -122,8 +128,8 @@
         ? picked + ' of ' + groups.length + ' packs selected \u00b7 ' + total + ' questions'
         : 'No packs selected yet.';
       document.getElementById('gen-acts').innerHTML = total
-        ? link('area-studies-quiz.html?module=all&n=25', '25-question mix') + link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true) + link('area-studies-flashcards.html?module=all', 'Flashcards', true)
-        : dead('25-question mix') + dead('All 0 questions', true) + dead('Flashcards', true);
+        ? link('area-studies-quiz.html?module=all&n=25', '25-question mix', false, QUIZ_ICON) + link('area-studies-quiz.html?module=all&n=all', 'All ' + total + ' questions', true, QUIZ_ICON) + SEP + link('area-studies-flashcards.html?module=all', 'Flashcards', true, CARDS_ICON)
+        : dead('25-question mix', false, QUIZ_ICON) + dead('All 0 questions', true, QUIZ_ICON) + SEP + dead('Flashcards', true, CARDS_ICON);
     }
 
     chips.addEventListener('click', e => {
