@@ -17,6 +17,8 @@ if (html.includes('id="fursa-home-branding"')) {
           <img class="fursa-icon-dark" src="assets/fursa-favicon-dark.png" alt="" width="42" height="42">
         </div>`, 'header icon');
 
+  // The hero button is the Sign up button. arabic.html's own script (updateStartLink, click handler and the
+  // firebase-auth-state-changed listener) turns it into Start/Continue studying for signed-in users.
   replaceRequired(/<section class="hero">[\s\S]*?<\/section>/, `<section class="hero" aria-labelledby="fursa-title">
       <div class="fursa-hero-identity">
         <div class="fursa-logo-placeholder" role="img" aria-label="Space reserved for the Fursa logo">
@@ -28,19 +30,13 @@ if (html.includes('id="fursa-home-branding"')) {
           <p class="fursa-tagline">Your opportunity to improve</p>
         </div>
       </div>
-      <a class="button" id="start" href="#chapter-quizzes">
-        Chapter quizzes
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+      <a class="button" id="start" href="#">
+        <span id="start-label">Sign up</span>
+        <span class="material-symbols-rounded" id="start-icon" aria-hidden="true">person_add</span>
       </a>
     </section>`, 'hero');
 
   replaceRequired(/<section class="section">\s*<details class="grp" id="chapter-quizzes-group">/, '<section class="section" id="chapter-quizzes">\n      <details class="grp" id="chapter-quizzes-group">', 'chapter target');
-
-  replaceRequired(/    function updateStartLink\(\) \{[\s\S]*?\n    \}\n\n    function render\(\)/, `    function updateStartLink() {
-      start.href = '#chapter-quizzes';
-    }
-
-    function render()`, 'resume CTA override');
 
   const styles = `<style id="fursa-home-branding">
     .fursa-header-mark {overflow:hidden;background:transparent;}
@@ -74,5 +70,5 @@ if (html.includes('id="fursa-home-branding"')) {
   </style>`;
   replaceRequired(/<\/head>/, styles + '\n</head>', 'head closing tag');
   await writeFile(file, html);
-  console.log('Prepared Fursa homepage branding and chapter quiz anchor.');
+  console.log('Prepared Fursa homepage branding, Sign up hero button and chapter quiz anchor.');
 }
