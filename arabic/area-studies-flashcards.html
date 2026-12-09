@@ -22,8 +22,13 @@
       .qclose{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;width:56px;height:56px;background:var(--pc);color:var(--opc);box-shadow:0 3px 10px rgb(0 0 0 / .3);}
       .qclose svg{width:28px;height:28px;}
     }
-    .fc-scene{perspective:1100px;margin:6px 0 10px;}
-    .fc-card{display:grid;width:100%;min-height:260px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);}
+    .fc-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 10px;color:var(--v);font-size:.85rem;font-weight:700;}
+    .fc-badge{padding:4px 10px;border-radius:999px;background:var(--pc);color:var(--opc);font-size:.72rem;font-weight:800;}
+    .fc-prog{height:6px;margin:0 0 16px;border-radius:3px;background:var(--sh);overflow:hidden;}
+    .fc-prog i{display:block;height:100%;background:var(--p);}
+    .fc-scene{perspective:1100px;margin:0 0 10px;}
+    .fc-card{display:grid;width:100%;min-height:280px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent;}
+    .fc-card:focus,.fc-card:focus-visible{outline:none;}
     .fc-card.flipped{transform:rotateY(180deg);}
     .fc-face{grid-area:1 / 1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;padding:26px 22px;border:1px solid var(--ov);border-radius:var(--r);background:var(--sl);-webkit-backface-visibility:hidden;backface-visibility:hidden;}
     .fc-back{background:var(--pc);color:var(--opc);border-color:transparent;transform:rotateY(180deg);}
@@ -36,6 +41,8 @@
     .fc-ctl .btn{width:100%;}
     .fc-ctl .fc-back-btn{width:46px;min-width:46px;padding:0;}
     .fc-ctl .btn:disabled{opacity:.4;cursor:default;}
+    .fc-end{margin-top:8px;}
+    .fc-end .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
     .fc-opts{display:grid;gap:8px;margin-top:18px;}
     .fc-opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ov);border-radius:14px;font-size:.85rem;font-weight:700;cursor:pointer;}
     .fc-opt input{width:20px;height:20px;margin:0;accent-color:var(--p);flex-shrink:0;}
@@ -121,19 +128,18 @@
     }
 
     function empty() {
-      root.replaceChildren();
-      const card = el('div', 'card');
+      const box = el('div', 'fc-end');
       if (!all.length) {
-        card.append(el('p', 'q', 'No cards to show.'), el('p', 'm', modId === 'all' ? 'No packs are selected. Pick packs on the Area Studies page, then open flashcards again.' : 'This module has no cards.'));
+        box.append(el('p', 'q', 'No cards to show.'), el('p', 'm', modId === 'all' ? 'No packs are selected. Pick packs on the Area Studies page, then open flashcards again.' : 'This module has no cards.'));
       } else {
-        card.append(el('p', 'q', 'You have mastered every card in this deck.'), el('p', 'm', 'Turn off "Hide cards I already know" to review them again.'));
+        box.append(el('p', 'q', 'You have mastered every card in this deck.'), el('p', 'm', 'Turn off "Hide cards I already know" to review them again.'));
         const b = el('button', 'btn', 'Show all cards'); b.type = 'button';
         b.addEventListener('click', () => { opts.hideKnown = false; save(OPT_KEY, opts); start(); });
-        card.append(b);
+        box.append(b);
       }
       const back = el('a', 'btn alt', 'Back to Area Studies'); back.href = 'area-studies.html'; back.style.marginTop = '14px';
-      card.append(back);
-      root.append(card);
+      box.append(back);
+      root.replaceChildren(box, options());
     }
 
     function options() {
@@ -155,9 +161,9 @@
 
     function show() {
       const c = deck[i];
-      const meta = el('div', 'meta');
-      meta.append(el('span', '', 'Card ' + (i + 1) + ' of ' + deck.length), el('span', 'badge', c.m));
-      const prog = el('div', 'prog'); const bar = el('i'); bar.style.width = (i / deck.length * 100) + '%'; prog.append(bar);
+      const meta = el('div', 'fc-meta');
+      meta.append(el('span', '', 'Card ' + (i + 1) + ' of ' + deck.length), el('span', 'fc-badge', c.m));
+      const prog = el('div', 'fc-prog'); const bar = el('i'); bar.style.width = (i / deck.length * 100) + '%'; prog.append(bar);
 
       const scene = el('div', 'fc-scene');
       const card = el('button', 'fc-card'); card.type = 'button'; card.setAttribute('aria-label', 'Flip card');
@@ -182,10 +188,7 @@
       knew.addEventListener('click', () => mark(true));
       ctl.append(prev, learn, knew);
 
-      root.replaceChildren(el('div', 'card', ''), options());
-      const holder = root.firstChild;
-      holder.append(meta, prog, scene, hint, ctl);
-      card.focus({ preventScroll: true });
+      root.replaceChildren(meta, prog, scene, hint, ctl, options());
     }
 
     function mark(knew) {
@@ -197,10 +200,10 @@
     }
 
     function results() {
-      const holder = el('div', 'card');
-      holder.append(el('div', 'meta', 'Deck finished'), el('p', 'score', got + ' / ' + deck.length + ' got it'));
-      if (again.length) holder.append(el('p', 'm', again.length + ' card' + (again.length === 1 ? '' : 's') + ' still to learn.'));
-      const acts = el('div', 'acts'); acts.style.marginTop = '18px';
+      const box = el('div', 'fc-end');
+      box.append(el('div', 'fc-meta', 'Deck finished'), el('p', 'score', got + ' / ' + deck.length + ' got it'));
+      if (again.length) box.append(el('p', 'm', again.length + ' card' + (again.length === 1 ? '' : 's') + ' still to learn.'));
+      const acts = el('div', 'acts');
       if (again.length) {
         const review = el('button', 'btn', 'Review still learning'); review.type = 'button';
         review.addEventListener('click', () => begin(shuffle(again)));
@@ -211,8 +214,8 @@
       reset.addEventListener('click', () => { known.clear(); save(KNOWN_KEY, []); start(); });
       const back = el('a', 'btn alt', 'All quizzes'); back.href = 'area-studies.html';
       acts.append(restart, reset, back);
-      holder.append(acts);
-      root.replaceChildren(holder, options());
+      box.append(acts);
+      root.replaceChildren(box, options());
     }
 
     document.addEventListener('keydown', e => {
