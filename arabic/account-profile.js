@@ -21,7 +21,7 @@ document.head.append(style);
 const dialog = document.createElement('dialog');
 dialog.id = 'fursa-account-dialog';
 dialog.setAttribute('aria-labelledby', 'fursa-account-title');
-dialog.innerHTML = `<button id="fursa-account-close" type="button" aria-label="Close account card">×</button><h2 id="fursa-account-title">Your account</h2><p id="fursa-account-name"></p><p id="fursa-account-email"></p><p id="fursa-account-badge" hidden></p><p id="fursa-account-description">Sign in to sync your study progress across devices.</p><button id="fursa-account-action" type="button" disabled>Loading sign-in…</button><p id="fursa-account-status" role="status" aria-live="polite"></p>`;
+dialog.innerHTML = `<button id="fursa-account-close" type="button" aria-label="Close account card">×</button><h2 id="fursa-account-title">Your account</h2><p id="fursa-account-name"></p><p id="fursa-account-email"></p><p id="fursa-account-badge" hidden></p><p id="fursa-account-description">Sign up or log in to keep your study progress and use it on any device.</p><button id="fursa-account-action" type="button" disabled>Loading sign-in…</button><p id="fursa-account-status" role="status" aria-live="polite"></p>`;
 document.body.append(dialog);
 const name = dialog.querySelector('#fursa-account-name');
 const email = dialog.querySelector('#fursa-account-email');
@@ -59,11 +59,13 @@ function render() {
   name.textContent = account ? account.displayName || 'Your profile' : 'Welcome to Fursa';
   email.textContent = account?.email || '';
   email.hidden = !account?.email;
-  const google = account?.providerData?.some(provider => provider.providerId === 'google.com');
+  const providers = (account?.providerData || []).map(provider => provider.providerId);
+  const google = providers.includes('google.com');
+  const password = providers.includes('password');
   badge.hidden = !account;
-  badge.textContent = google ? 'Connected with Google' : 'Signed in';
+  badge.textContent = google && password ? 'Google and email connected' : google ? 'Connected with Google' : password ? 'Signed in with email' : 'Signed in';
   description.hidden = !!account;
-  action.textContent = busy ? 'Please wait…' : failed ? 'Sign-in unavailable' : !ready ? 'Loading sign-in…' : account ? 'Log out' : 'Log in with Google';
+  action.textContent = busy ? 'Please wait…' : failed ? 'Sign-in unavailable' : !ready ? 'Loading sign-in…' : account ? 'Log out' : 'Sign up / Log in';
   action.disabled = busy || !ready || failed;
   document.querySelectorAll('[data-account-open]').forEach(label);
 }
@@ -83,13 +85,17 @@ dialog.addEventListener('click', event => {
 dialog.addEventListener('close', () => { if (opener?.isConnected) opener.focus(); });
 action.addEventListener('click', async () => {
   if (!ready || busy) return;
+  if (!account) {
+    dialog.close();
+    import('./auth-card.js').then(card => card.openAuthCard({ source: opener })).catch(error => console.error('Login card could not load:', error));
+    return;
+  }
   busy = true; status.textContent = ''; render();
   try {
-    if (account) await window.FursaAccountAuth.signOut();
-    else await window.FursaAccountAuth.signIn();
+    await window.FursaAccountAuth.signOut();
   } catch (error) {
     console.error('Account action failed:', error);
-    status.textContent = error.code === 'auth/popup-closed-by-user' ? 'Sign-in cancelled.' : error.code === 'auth/popup-blocked' ? 'Your browser blocked the login window. Allow popups for this site and try again.' : error.code === 'auth/unauthorized-domain' ? 'This site domain is not authorized for Firebase login. Please contact the site owner.' : `Could not complete sign-in or logout (${error.code || 'connection error'}). Please try again.`;
+    status.textContent = `Could not log out (${error.code || 'connection error'}). Please try again.`;
   } finally { busy = false; render(); }
 });
 mount(); render();

@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+import { EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, getAuth, linkWithCredential, linkWithPopup, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
 import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -78,7 +78,7 @@ async function startGoogleOneTap() {
           } catch (error) {
             console.error("Firebase One Tap sign-in failed:", error);
             const message = document.getElementById("firebase-auth-message");
-            if (message) message.textContent = "Could not sign in automatically. Please use Log in with Google.";
+            if (message) message.textContent = "Could not sign in automatically. Please use Sign up / Log in.";
           } finally { interactiveSignIn = false; }
         },
       });
@@ -113,15 +113,12 @@ function getAuthRoot() {
 function setMessage(root, text) { const message = root.querySelector("#firebase-auth-message"); if (message) message.textContent = text || ""; }
 
 function renderSignedOut(root) {
-  root.innerHTML = `<div class="firebase-menu-divider" role="separator"></div><button class="drawer-item firebase-google-signin" id="firebase-sign-in" type="button"><span class="firebase-google-mark" aria-hidden="true">G</span><span>Log in with Google</span></button><span class="firebase-auth-message" id="firebase-auth-message" role="status"></span>`;
-  root.querySelector("#firebase-sign-in").addEventListener("click", async () => {
-    if (interactiveSignIn) return;
-    interactiveSignIn = true;
+  root.innerHTML = `<div class="firebase-menu-divider" role="separator"></div><button class="drawer-item firebase-google-signin" id="firebase-sign-in" type="button"><span class="material-symbols-rounded" aria-hidden="true">account_circle</span><span>Sign up / Log in</span></button><span class="firebase-auth-message" id="firebase-auth-message" role="status"></span>`;
+  const button = root.querySelector("#firebase-sign-in");
+  button.addEventListener("click", () => {
     window.google?.accounts?.id?.cancel();
-    const button = root.querySelector("#firebase-sign-in"); button.disabled = true; setMessage(root, "Signing in…");
-    try { await signInWithPopup(auth, provider); setOneTapSuppressed(false); }
-    catch (error) { console.error("Firebase Google sign-in failed:", error); setMessage(root, error.code === "auth/popup-closed-by-user" ? "Sign-in cancelled." : "Could not sign in. Please try again."); button.disabled = false; }
-    finally { interactiveSignIn = false; }
+    window.SharedHamburgerMenu?.close({ restoreFocus: false });
+    import("./auth-card.js").then(card => card.openAuthCard({ source: button })).catch(error => { console.error("Login card could not load:", error); setMessage(root, "Login could not load. Please reload and try again."); });
   });
 }
 
@@ -171,6 +168,8 @@ function installProgressSync() {
   window.addEventListener("pagehide", () => { if (syncTimer) { window.clearTimeout(syncTimer); syncTimer = null; writeProgressNow(); } });
 }
 
+// Grandfathering: study progress is saved on this device first. On sign up or log in, anything done while
+// logged out (profile with no owner) is merged into the account's cloud profile instead of being thrown away.
 async function hydrateProgress(user) {
   const store = getProgressStore();
   if (!store) { console.warn("ProgressStore was unavailable; cloud progress was not synced."); return; }
@@ -188,6 +187,7 @@ async function hydrateProgress(user) {
       const ownedProfile = { ...replacement, userId: user.uid };
       store.replaceProfile(ownedProfile);
     } else {
+      if (!localOwner) store.createBackup(localProfile, "before-account-merge");
       const merged = remoteProfile && typeof store.mergeProfile === "function" ? store.mergeProfile(remoteProfile, localProfile) : localProfile;
       store.replaceProfile({ ...merged, userId: user.uid });
     }
@@ -245,5 +245,71 @@ onAuthStateChanged(auth, async (user) => {
     })
   );
 });
+
+// One account, several ways in. Signing up with email or Google creates the account; connecting the other
+// method later links it to that same account (same uid, same data) instead of creating a second one.
+let pendingLink = null;
+window.FursaAccountAuth = {
+  async signIn() { return this.signInWithGoogle(); },
+  async signInWithGoogle() {
+    if (interactiveSignIn) return;
+    interactiveSignIn = true;
+    window.google?.accounts?.id?.cancel();
+    try {
+      await signInWithPopup(auth, provider);
+      setOneTapSuppressed(false);
+    } catch (error) {
+      if (error?.code === "auth/account-exists-with-different-credential") {
+        pendingLink = { credential: GoogleAuthProvider.credentialFromError(error), email: error.customData?.email || "" };
+      }
+      throw error;
+    } finally { interactiveSignIn = false; }
+  },
+  async signUpWithEmail(email, password, name) {
+    interactiveSignIn = true;
+    window.google?.accounts?.id?.cancel();
+    try {
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      if (name) { try { await updateProfile(result.user, { displayName: name }); } catch (error) { console.warn("Name could not be saved:", error); } }
+      try { await sendEmailVerification(result.user); } catch (error) { console.warn("Verification email could not be sent:", error); }
+      setOneTapSuppressed(false);
+      return result.user;
+    } finally { interactiveSignIn = false; }
+  },
+  async signInWithEmail(email, password) {
+    interactiveSignIn = true;
+    window.google?.accounts?.id?.cancel();
+    try {
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      if (pendingLink?.credential) {
+        try { await linkWithCredential(result.user, pendingLink.credential); }
+        catch (error) { console.warn("Google could not be linked automatically:", error); }
+        pendingLink = null;
+      }
+      setOneTapSuppressed(false);
+      return result.user;
+    } finally { interactiveSignIn = false; }
+  },
+  async resetPassword(email) { await sendPasswordResetEmail(auth, email); },
+  async linkGoogle() {
+    if (!auth.currentUser) throw Object.assign(new Error("Not signed in"), { code: "auth/requires-recent-login" });
+    await linkWithPopup(auth.currentUser, provider);
+    await auth.currentUser.reload();
+  },
+  async linkEmail(email, password) {
+    if (!auth.currentUser) throw Object.assign(new Error("Not signed in"), { code: "auth/requires-recent-login" });
+    await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(email, password));
+    await auth.currentUser.reload();
+  },
+  pendingLinkEmail() { return pendingLink?.email || ""; },
+  async signOut() {
+    const previous = suppressOneTap;
+    setOneTapSuppressed(true);
+    window.google?.accounts?.id?.cancel();
+    window.google?.accounts?.id?.disableAutoSelect();
+    try { await signOut(auth); }
+    catch (error) { setOneTapSuppressed(previous); throw error; }
+  }
+};
 
 export { app, auth, db, queueProgressSync };
