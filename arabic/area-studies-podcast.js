@@ -85,7 +85,8 @@
   const say = text => { msg.textContent = text; msg.classList.add('on'); clearTimeout(msgTimer); msgTimer = setTimeout(() => msg.classList.remove('on'), 3500); };
 
   function refresh() {
-    rows.forEach(r => { if (!r.el.isConnected) rows.delete(r); });
+    // Drop rows only after they have been on the page and then removed (a brand new row is not attached yet).
+    rows.forEach(r => { if (r.el.isConnected) r.seen = true; else if (r.seen) rows.delete(r); });
     const d = audio.duration, ok = isFinite(d) && d > 0, t = audio.currentTime;
     rows.forEach(r => {
       const mine = r.key === current;
@@ -147,7 +148,7 @@
   }
 
   function row(key, label, title, sub) {
-    const r = { key, label, drag: false };
+    const r = { key, label, drag: false, seen: false };
     r.el = el('div', 'pod-row');
 
     r.btn = el('button', 'pod-btn');
@@ -228,6 +229,7 @@
   }
 
   mods.before(row('overall', 'the overall Area Studies podcast', 'Overall podcast', 'One discussion covering all the Area Studies modules.'));
+  refresh();
 
   // Inside each brief popup: the podcast pill sits at the top and turns into a mini player when played.
   new MutationObserver(list => {
@@ -239,6 +241,7 @@
       const n = (card.getAttribute('aria-label') || '').split(' ')[0];
       if (!/^M\d+$/i.test(n)) return;
       body.prepend(row(keyOf(n), n + ' podcast', 'Listen to the ' + n + ' podcast', 'A short discussion of this module.'));
+      refresh();
     }));
   }).observe(document.body, { childList: true });
 })();
