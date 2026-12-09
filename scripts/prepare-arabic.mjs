@@ -80,7 +80,7 @@ async function prepare(directory) {
     }
     if (!entry.name.endsWith('.html')) continue;
     let html = await readFile(file, 'utf8');
-    const studyPage = file === path.join('arabic', 'flashcards.html') || file === path.join('arabic', 'quiz.html') || file === path.join('arabic', 'area-studies-quiz.html');
+    const studyPage = file === path.join('arabic', 'flashcards.html') || file === path.join('arabic', 'quiz.html') || file === path.join('arabic', 'area-studies-quiz.html') || file === path.join('arabic', 'area-studies-flashcards.html');
     const sharedMenu = html.includes('hamburger-menu.js') && html.includes('data-hamburger-menu');
     if (!sharedMenu && !studyPage) continue;
     if (studyPage) {
