@@ -3,10 +3,22 @@
   const mods = document.getElementById('mods');
   if (!mods) return;
 
-  // Podcast audio lives in arabic/audio/briefs/. Name each file after its module id:
-  //   m1.mp3, m2.mp3, m3.mp3, m4.mp3, m6.mp3, m7.mp3, m9.mp3, m10.mp3, m11.mp3 and overall.mp3
-  const src = key => 'audio/briefs/' + key + '.mp3';
+  // Podcast files in arabic/audio/. Key = module number in lowercase, plus 'overall'.
+  const FILES = {
+    overall: 'Arab_Youth_Between_Tradition_and_AI.m4a',
+    m1: 'How_Classrooms_and_Facebook_Sparked_Arab_Revolutions.m4a',
+    m2: 'Arab_Regional_Traditions_Exam_Guide.m4a',
+    m3: 'Arab_Demographics_Women_s_Rights_and_Migration.m4a',
+    m4: 'How_Arabs_Mix_Fusha_Dialects_and_Arabizi.m4a',
+    m6: 'How_Borders_and_Oil_Shaped_Arab_Geopolitics.m4a',
+    m7: 'How_Arab_Chokepoints_Dictate_Global_Trade.m4a',
+    m9: 'Arab_Science_from_Algebra_to_AI.m4a',
+    m10: 'From_Gulf_Oil_to_Vision_2030.m4a',
+    m11: 'From_Pan-Arabism_to_Fragile_Republics.m4a'
+  };
+  const src = key => FILES[key] ? 'audio/' + encodeURIComponent(FILES[key]) : '';
   const core = () => window.AS2_CORE || window.AS2 || [];
+  const keyOf = n => String(n || '').trim().toLowerCase();
 
   const style = document.createElement('style');
   style.textContent = `
@@ -46,12 +58,14 @@
     });
   }
   ['play', 'pause', 'ended'].forEach(type => audio.addEventListener(type, sync));
-  audio.addEventListener('error', () => { say('That podcast has not been added yet.'); current = null; sync(); });
+  audio.addEventListener('error', () => { say('That podcast could not be played.'); current = null; sync(); });
 
   function toggle(key) {
     if (current === key) { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); return; }
+    const url = src(key);
+    if (!url) { say('That podcast has not been added yet.'); return; }
     current = key;
-    audio.src = src(key);
+    audio.src = url;
     audio.play().catch(() => {});
     sync();
   }
@@ -94,9 +108,8 @@
       if (card.querySelector('.pod-btn')) return;
       const num = card.querySelector('.num');
       const n = num ? num.textContent.trim() : '';
-      const m = core().find(x => x.n === n);
-      if (!m) return;
-      card.append(makeBtn(m.id, n + ' podcast'));
+      if (!n) return;
+      card.append(makeBtn(keyOf(n), n + ' podcast'));
     });
   }
   new MutationObserver(decorate).observe(mods, { childList: true });
@@ -110,9 +123,8 @@
       const body = node.querySelector('.lm-body');
       if (!card || !body || body.querySelector('.pod-row')) return;
       const n = (card.getAttribute('aria-label') || '').split(' ')[0];
-      const m = core().find(x => x.n === n);
-      if (!m) return;
-      body.prepend(row(m.id, n + ' podcast', 'Listen to the ' + n + ' podcast', 'A short discussion of this module.'));
+      if (!/^M\d+$/i.test(n)) return;
+      body.prepend(row(keyOf(n), n + ' podcast', 'Listen to the ' + n + ' podcast', 'A short discussion of this module.'));
     }));
   }).observe(document.body, { childList: true });
 })();
