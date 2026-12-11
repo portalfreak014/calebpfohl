@@ -99,3 +99,5 @@
   P.push(pack);
   if (window.as2PackOff().indexOf(pack.id) < 0) window.AS2.push(pack.mod);
 })();
+
+document.write('<script src="area-studies-packs-3.js"><\/script>');
