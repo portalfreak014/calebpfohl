@@ -670,13 +670,13 @@
     </section>
 
     <section class="section" id="icpt-202">
-      <a class="glink course" href="https://github.com/portalfreak014/calebpfohl/blob/main/arabic/docs/icpt202-vocab.md" target="_blank" rel="noopener">
+      <a class="glink course" id="icpt-202-link" href="quiz.html?unit=icpt202&chapter=ch1">
         <span class="uicon material-symbols-rounded" aria-hidden="true">school</span>
         <span>
           <span class="utitle">ICPT 202</span>
-          <span class="umeta">Vocabulary set</span>
+          <span class="umeta">Vocabulary quiz</span>
         </span>
-        <span class="material-symbols-rounded go" aria-hidden="true">open_in_new</span>
+        <span class="material-symbols-rounded go" aria-hidden="true">arrow_forward</span>
       </a>
     </section>
 
@@ -901,6 +901,9 @@
           </details>
         `;
       }).join('');
+
+      const icptLink = document.querySelector('#icpt-202-link');
+      if (icptLink) icptLink.href = quizUrl('icpt202', 'ch1');
 
       updateStartLink();
     }
