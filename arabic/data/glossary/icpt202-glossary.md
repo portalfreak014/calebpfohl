@@ -8,7 +8,7 @@
 | بعثة | delegation |
 | الطائرات المسيّرة | drones |
 | أحبط | thwart / foil |
-| أدان | condemn / denounce |
+| أدان | condemn |
 | تعارض | oppose |
 | في نطاق | within the scope of |
 | إطلاق سراح | releasing prisoners |
