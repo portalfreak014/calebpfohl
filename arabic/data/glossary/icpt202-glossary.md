@@ -20,7 +20,6 @@
 | مقابلة | interview |
 | شبيهةٌ | similar |
 | معنية بـ | concerned (with) |
-| هوت | declined |
 | تواصل | continue |
 | متعمد | intentional |
 | البورصة | money market |
@@ -56,7 +55,7 @@
 | عجز | deficit |
 | عملي | practical |
 | نظري | theory |
-| استند إلى | based on (استند إلى) |
+| استند إلى | relied on / was based on |
 | مصفاة | refinery |
 | عارية من الصحة | devoid of truth / unfounded / baseless |
 | مستودعات | warehouses |
