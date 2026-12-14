@@ -205,15 +205,14 @@
       background:var(--sl);
     }
 
+    .course:hover { background:var(--sh); }
+
     .course .uicon {
       background:var(--p);
       color:#fff;
     }
 
-    .course.disabled {
-      opacity:.75;
-      pointer-events:none;
-    }
+    .grp-body .course { margin-top:12px; }
 
     .mode {
       display:grid;
@@ -662,26 +661,22 @@
           <span class="uicon material-symbols-rounded" aria-hidden="true">quiz</span>
           <span>
             <span class="utitle">Chapter Quizzes</span>
-            <span class="umeta">10 course units</span>
+            <span class="umeta">10 course units + ICPT 202</span>
           </span>
           <span class="material-symbols-rounded chev" aria-hidden="true">expand_more</span>
         </summary>
         <div class="grp-body">
           <div class="units" id="units"></div>
+          <a class="glink course" id="icpt-202" href="https://github.com/portalfreak014/calebpfohl/blob/main/arabic/docs/icpt202-vocab.md" target="_blank" rel="noopener">
+            <span class="uicon material-symbols-rounded" aria-hidden="true">school</span>
+            <span>
+              <span class="utitle">ICPT 202</span>
+              <span class="umeta">Vocabulary set</span>
+            </span>
+            <span class="material-symbols-rounded go" aria-hidden="true">open_in_new</span>
+          </a>
         </div>
       </details>
-    </section>
-
-    <section class="section" id="icpt-202">
-      <p class="hint">Separate course</p>
-      <div class="glink course disabled" aria-disabled="true">
-        <span class="uicon material-symbols-rounded" aria-hidden="true">school</span>
-        <span>
-          <span class="utitle">ICPT 202</span>
-          <span class="umeta">Course materials coming soon</span>
-        </span>
-        <span class="pill">Soon</span>
-      </div>
     </section>
 
     <section class="section">
