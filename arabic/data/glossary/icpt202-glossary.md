@@ -64,3 +64,13 @@
 | أرباح | profits |
 | صواتي | suitable / appropriate |
 | الموارد | resources |
+| استنكر | denounce |
+| مفقود | missing / lost |
+| زَلِق | slippery |
+| مدفون في الطين | buried in the mud |
+| مُتَهَوِّر | reckless |
+| من حسن الحظ | fortunately |
+| عمدًا | intentionally |
+| بصفة عامة | generally speaking |
+| جَوْر البشر | human injustice |
+| مضايقات | harassments |
