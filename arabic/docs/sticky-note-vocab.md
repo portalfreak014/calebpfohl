@@ -20,9 +20,9 @@ Items marked *(added)* were unlabeled on the note.
 | المسؤولية | responsible |
 | رسول الإسلام | the messenger of Islam |
 | مقابلة | interview |
-| شبيهة | similar |
+| شبيهةٌ | similar |
 | معنية بـ | concerned (with) |
-| رفض | declined |
+| هوت | declined |
 | تواصل | continue |
 | متعمد | intentional |
 | البورصة | money market |
@@ -31,22 +31,22 @@ Items marked *(added)* were unlabeled on the note.
 | أقر | approve |
 | إغاثة | relief |
 | بناء على | based on |
-| قرابة | nearly |
+| قُرابة | nearly |
 | كما أن | furthermore |
-| عدوان | aggression |
+| عُدْوَان | aggression |
 | بمنأى عن الأذى | far from harm |
-| نسبيا | relatively |
+| نسبيًا | relatively |
 | تجاهل | ignoring |
 | عن كثب | closely |
 | خشي | fear |
 | تبنى | adopt |
-| قصف | bomb (to) |
+| قصف | to bomb |
 | لا رجعة فيه | irreversible |
 | التسلل | infiltration |
 | راهنة | current / hanging |
 | أجور | wages |
 | معقد | complicated |
-| إخفاقات | failure |
+| إخفاق / إخفاقات | failure (sg. / pl.) |
 | حشد | amass |
 | نفى | deny |
 | سهم | share |
@@ -65,5 +65,5 @@ Items marked *(added)* were unlabeled on the note.
 | احتجز | detained |
 | ملفات | files |
 | أرباح | profits |
-| صالح | suitable |
+| صواتي | suitable / appropriate |
 | الموارد | resources *(added)* |
