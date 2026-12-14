@@ -96,6 +96,7 @@
   // One panel for the direction selector, quizzes and flashcards; a muted line, then Area Studies.
   const direction = document.querySelector('.mode')?.closest('section');
   const area = document.getElementById('area-studies-group')?.closest('section');
+  const icpt = document.getElementById('icpt-202');
   if (direction && direction !== quizzes) {
     const group = document.createElement('div');
     group.className = 'practice-group';
@@ -104,6 +105,10 @@
     tag.textContent = 'Arabic \u21c4 English practice';
     direction.before(group);
     group.append(tag, direction, quizzes, section);
+    // ICPT 202 vocabulary set sits at the bottom of the same panel, under Flashcards.
+    if (icpt) group.append(icpt);
+  } else if (icpt) {
+    section.after(icpt);
   }
   if (area) {
     const divider = document.createElement('div');
