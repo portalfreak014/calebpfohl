@@ -200,6 +200,21 @@
 
     .glink .go { color:var(--v); }
 
+    .course {
+      border-left:4px solid var(--p);
+      background:var(--sl);
+    }
+
+    .course .uicon {
+      background:var(--p);
+      color:#fff;
+    }
+
+    .course.disabled {
+      opacity:.75;
+      pointer-events:none;
+    }
+
     .mode {
       display:grid;
       grid-template-columns:repeat(2,minmax(0,1fr));
@@ -655,6 +670,18 @@
           <div class="units" id="units"></div>
         </div>
       </details>
+    </section>
+
+    <section class="section" id="icpt-202">
+      <p class="hint">Separate course</p>
+      <div class="glink course disabled" aria-disabled="true">
+        <span class="uicon material-symbols-rounded" aria-hidden="true">school</span>
+        <span>
+          <span class="utitle">ICPT 202</span>
+          <span class="umeta">Course materials coming soon</span>
+        </span>
+        <span class="pill">Soon</span>
+      </div>
     </section>
 
     <section class="section">
