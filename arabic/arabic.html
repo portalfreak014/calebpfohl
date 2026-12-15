@@ -52,6 +52,32 @@
 
     button { cursor:pointer; }
 
+    .alpha-banner {
+      overflow:hidden;
+      height:24px;
+      background:#ffd600;
+      color:#1c1b1f;
+      font-size:.7rem;
+      font-weight:800;
+      letter-spacing:.1em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+
+    .alpha-track {
+      display:flex;
+      width:max-content;
+      line-height:24px;
+      animation:alpha-scroll 30s linear infinite;
+    }
+
+    .alpha-track span { padding:0 28px; }
+
+    @keyframes alpha-scroll {
+      from { transform:translateX(0); }
+      to { transform:translateX(-50%); }
+    }
+
     .material-symbols-rounded {
       font-family:"Material Symbols Rounded";
       font-size:23px;
@@ -597,6 +623,13 @@
 </head>
 
 <body>
+  <div class="alpha-banner" role="status" aria-label="Version alpha">
+    <div class="alpha-track" aria-hidden="true">
+      <span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span>
+      <span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span><span>Version Alpha &bull; Under Construction</span>
+    </div>
+  </div>
+
   <main class="app">
     <header class="top">
       <div class="brand">
