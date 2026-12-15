@@ -101,6 +101,30 @@
     }
   ];
 
+  // Fill-in-the-blank questions become multiple choice: same prompt and answer, plus 3 wrong options.
+  function convertFb(mods) {
+    var cls = function (a) { a = String(a); return /^\d{4}$/.test(a) ? 'y' : /^\d+%$/.test(a) ? 'p' : /^\d+$/.test(a) ? 'n' : 't'; };
+    var shuf = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    var pool = { y: [], p: [], n: [], t: [] }, all = [];
+    mods.forEach(function (m) { (m.fb || []).forEach(function (x) { var a = String(x[1]); if (all.indexOf(a) < 0) { all.push(a); pool[cls(a)].push(a); } }); });
+    mods.forEach(function (m) {
+      if (!m.fb || !m.fb.length) return;
+      m.fb.forEach(function (x) {
+        var ans = String(x[1]), c = cls(ans), opts = [];
+        var bad = [ans].concat(x[2] || []).map(function (v) { return String(v).toLowerCase(); });
+        var add = function (v) { v = String(v); if (opts.length < 3 && bad.indexOf(v.toLowerCase()) < 0 && opts.indexOf(v) < 0) opts.push(v); };
+        var n = parseInt(ans, 10);
+        if (c === 'y') shuf([n - 1, n + 1, n - 2, n + 2, n - 3, n + 3, n - 5, n + 5]).forEach(add);
+        if (c === 'p') shuf([n - 5, n + 5, n - 10, n + 10, n * 2]).filter(function (v) { return v > 0 && v <= 100; }).forEach(function (v) { add(v + '%'); });
+        if (c === 'n') shuf([n - 1, n + 1, n + 2, n * 2, n + 10]).filter(function (v) { return v > 0; }).forEach(add);
+        shuf(pool[c]).forEach(add);
+        shuf(all).forEach(add);
+        m.mc.push([x[0], ans].concat(opts));
+      });
+      m.fb = [];
+    });
+  }
+
   // Which pack ids are on (nothing is on by default).
   function onIds() { return on(); }
   function allIds() { return (window.AS2_PACKS || PACKS).map(function (p) { return p.id; }); }
@@ -113,6 +137,7 @@
   var everything = !!document.getElementById('mods') || (sp !== '' && sp !== 'all');
 
   var core = window.AS2 || [];
+  convertFb(core.concat(PACKS.filter(function (p) { return p.mod; }).map(function (p) { return p.mod; })));
   var chosen = onIds();
   var out = ((everything || chosen.indexOf('core') >= 0) ? core : []).concat(
     PACKS.filter(function (p) { return p.mod && (everything || chosen.indexOf(p.id) >= 0); }).map(function (p) { return p.mod; })
