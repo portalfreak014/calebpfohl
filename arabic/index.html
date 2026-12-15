@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang='ar' dir='rtl'>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>إنفيديا وجينسن هوانغ</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href='https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap' rel='stylesheet'>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Tajawal',sans-serif;background:#0b0f1a;color:#e8ecf5;line-height:1.9;background-image:radial-gradient(circle at 80% 0%,#1d3b2a 0,transparent 40%),radial-gradient(circle at 10% 30%,#1a2250 0,transparent 40%)}
-.wrap{max-width:960px;margin:auto;padding:48px 20px}
+.wrap{max-width:960px;margin:auto;padding:28px 20px 48px}
 header{text-align:center;margin-bottom:48px}
 header .tag{display:inline-block;background:#76b900;color:#0b0f1a;font-weight:800;padding:4px 16px;border-radius:99px;font-size:14px}
 header h1{font-size:clamp(28px,5vw,48px);font-weight:800;margin:16px 0 8px;background:linear-gradient(90deg,#76b900,#9be15d,#5ec8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -33,61 +33,90 @@ h2{font-size:24px;margin-bottom:18px;border-right:5px solid #76b900;padding-righ
 .qa .a{color:#cfd6e8}
 .qa .note{margin-top:10px;font-size:14px;color:#9aa6c4}
 footer{text-align:center;color:#6c7794;font-size:13px;margin-top:40px}
+.bar{position:sticky;top:0;z-index:10;display:flex;justify-content:center;padding:12px;background:rgba(11,15,26,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.sw{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.sw button{font:700 15px 'Tajawal',sans-serif;color:#9aa6c4;background:transparent;border:0;border-radius:99px;padding:9px 22px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:.2s}
+.sw button svg{width:18px;height:18px}
+.sw button.on{background:linear-gradient(135deg,#76b900,#5ec8ff);color:#0b0f1a}
+.view{display:none}
+.view.on{display:block}
+.illus{width:100%;height:auto;display:block;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin-bottom:18px}
+.say p{margin-bottom:12px;color:#e8ecf5;font-size:19px}
+mark{background:rgba(118,185,0,.22);color:#9be15d;border-radius:6px;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:rgba(94,200,255,.12);border:1px solid rgba(94,200,255,.3);color:#bfe9ff;border-radius:99px;padding:2px 14px;font-size:14px}
+.chip i{font-style:normal;direction:ltr;display:inline-block;color:#9aa6c4;margin-right:6px;font-family:system-ui,sans-serif}
+@keyframes dash{to{stroke-dashoffset:-40}}
+.route{animation:dash 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.route{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class='bar'>
+<div class='sw' role='tablist' aria-label='التبديل بين العرضين'>
+<button type='button' role='tab' data-v='news' class='on'>
+<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 5h13v14H6a2 2 0 0 1-2-2z'/><path d='M17 9h3v8a2 2 0 0 1-2 2'/><path d='M8 9h5M8 13h5'/></svg>
+الخبر</button>
+<button type='button' role='tab' data-v='scenarios'>
+<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/><path d='M10 20v-6h4v6'/></svg>
+المشاهد</button>
+</div>
+</div>
+
+<div class='wrap'>
+
+<div class='view on' id='news'>
 <header>
-<span class="tag">بي بي سي عربي · 10 ديسمبر 2026</span>
+<span class='tag'>بي بي سي عربي · 10 ديسمبر 2026</span>
 <h1>إنفيديا: راتب هوانغ دولار واحد وغرامات محتملة</h1>
 <p>ملخص وقاموس مصطلحات تقنية</p>
 </header>
 
 <section>
 <h2>مصطلحات مهمة</h2>
-<div class="words">
-<div class="word"><b>GPU / graphics card</b><span>وحدة معالجة الرسومات / بطاقة الرسوميات</span></div>
-<div class="word"><b>Chip</b><span>رقاقة</span></div>
-<div class="word"><b>Semiconductor</b><span>أشباه الموصلات</span></div>
-<div class="word"><b>CPU / processor</b><span>المعالج</span></div>
-<div class="word"><b>AI accelerator</b><span>مسرّع الذكاء الاصطناعي</span></div>
-<div class="word"><b>Data center</b><span>مركز البيانات</span></div>
-<div class="word"><b>Export controls</b><span>قيود التصدير</span></div>
-<div class="word"><b>Diversion</b><span>تحويل وجهة الشحنات</span></div>
-<div class="word"><b>Compliance</b><span>الامتثال</span></div>
-<div class="word"><b>Subpoena</b><span>أمر استدعاء</span></div>
-<div class="word"><b>Fines</b><span>غرامات</span></div>
-<div class="word"><b>Disclosure / filing</b><span>إفصاح</span></div>
-<div class="word"><b>Stock award</b><span>مكافآت أسهم</span></div>
-<div class="word"><b>Revenue</b><span>إيرادات</span></div>
-<div class="word"><b>Dividend</b><span>أرباح موزعة على المساهمين</span></div>
+<div class='words'>
+<div class='word'><b>GPU / graphics card</b><span>وحدة معالجة الرسومات / بطاقة الرسوميات</span></div>
+<div class='word'><b>Chip</b><span>رقاقة</span></div>
+<div class='word'><b>Semiconductor</b><span>أشباه الموصلات</span></div>
+<div class='word'><b>CPU / processor</b><span>المعالج</span></div>
+<div class='word'><b>AI accelerator</b><span>مسرّع الذكاء الاصطناعي</span></div>
+<div class='word'><b>Data center</b><span>مركز البيانات</span></div>
+<div class='word'><b>Export controls</b><span>قيود التصدير</span></div>
+<div class='word'><b>Diversion</b><span>تحويل وجهة الشحنات</span></div>
+<div class='word'><b>Compliance</b><span>الامتثال</span></div>
+<div class='word'><b>Subpoena</b><span>أمر استدعاء</span></div>
+<div class='word'><b>Fines</b><span>غرامات</span></div>
+<div class='word'><b>Disclosure / filing</b><span>إفصاح</span></div>
+<div class='word'><b>Stock award</b><span>مكافآت أسهم</span></div>
+<div class='word'><b>Revenue</b><span>إيرادات</span></div>
+<div class='word'><b>Dividend</b><span>أرباح موزعة على المساهمين</span></div>
 </div>
 </section>
 
 <section>
 <h2>نظرة سريعة</h2>
-<div class="ws">
-<div class="card"><b>من؟</b>شركة إنفيديا ورئيسها التنفيذي جينسن هوانغ.</div>
-<div class="card"><b>ماذا؟</b>خُفض راتب هوانغ إلى دولار واحد، وحذّرت الشركة من غرامات كبيرة محتملة بسبب انتهاكات قيود التصدير الأمريكية.</div>
-<div class="card"><b>متى؟</b>نُشر الخبر في 10 ديسمبر 2026.</div>
-<div class="card"><b>أين؟</b>الولايات المتحدة وتايوان، مع شبهة تحويل الرقائق إلى الصين.</div>
-<div class="card"><b>لماذا؟</b>تحقيقات في مبيعات لشركة ميغاسبيد السنغافورية ولعميل في تايوان، إضافة إلى استقالة هوانغ بعد الكشف عن علاقات خارج الزواج، إحداها مع امرأة يُشتبه في تجسسها لصالح الصين.</div>
-<div class="card"><b>كيف؟</b>عبر إفصاح مالي تأخر نشره.</div>
+<div class='ws'>
+<div class='card'><b>من؟</b>شركة إنفيديا ورئيسها التنفيذي جينسن هوانغ.</div>
+<div class='card'><b>ماذا؟</b>خُفض راتب هوانغ إلى دولار واحد، وحذّرت الشركة من غرامات كبيرة محتملة بسبب انتهاكات قيود التصدير الأمريكية.</div>
+<div class='card'><b>متى؟</b>نُشر الخبر في 10 ديسمبر 2026.</div>
+<div class='card'><b>أين؟</b>الولايات المتحدة وتايوان، مع شبهة تحويل الرقائق إلى الصين.</div>
+<div class='card'><b>لماذا؟</b>تحقيقات في مبيعات لشركة ميغاسبيد السنغافورية ولعميل في تايوان، إضافة إلى استقالة هوانغ بعد الكشف عن علاقات خارج الزواج، إحداها مع امرأة يُشتبه في تجسسها لصالح الصين.</div>
+<div class='card'><b>كيف؟</b>عبر إفصاح مالي تأخر نشره.</div>
 </div>
 </section>
 
 <section>
 <h2>أهم ثلاث نقاط</h2>
-<div class="bul">
-<div class="card">عاد هوانغ رئيساً تنفيذياً براتب دولار واحد بدل 1.5 مليون دولار، ولن يتلقى مكافآت حتى 2028، وفقد أسهماً بقيمة 189 مليون دولار.</div>
-<div class="card">تراجع إنفيديا شحنات إلى عميل في تايوان لاحتمال مخالفة قوانين التصدير، وحذّرت من أن الغرامات "قد تكون كبيرة".</div>
-<div class="card">يقول مدعون أمريكيون إن ميغاسبيد حوّلت رقائق إنفيديا إلى الصين. تلقت إنفيديا أمر استدعاء من هيئة محلفين كبرى في ديسمبر 2025، وأوقفت البيع لها في أكتوبر 2025.</div>
+<div class='bul'>
+<div class='card'>عاد هوانغ رئيساً تنفيذياً براتب دولار واحد بدل 1.5 مليون دولار، ولن يتلقى مكافآت حتى 2028، وفقد أسهماً بقيمة 189 مليون دولار.</div>
+<div class='card'>تراجع إنفيديا شحنات إلى عميل في تايوان لاحتمال مخالفة قوانين التصدير، وحذّرت من أن الغرامات "قد تكون كبيرة".</div>
+<div class='card'>يقول مدعون أمريكيون إن ميغاسبيد حوّلت رقائق إنفيديا إلى الصين. تلقت إنفيديا أمر استدعاء من هيئة محلفين كبرى في ديسمبر 2025، وأوقفت البيع لها في أكتوبر 2025.</div>
 </div>
 </section>
 
-<section class="overview">
+<section class='overview'>
 <h2>نظرة عامة</h2>
-<div class="card">
+<div class='card'>
 <p>يكشف أحدث إفصاح لإنفيديا حجم التغيير في مكانة جينسن هوانغ. فقد استقال بعد الكشف عن علاقاته، ومنها علاقة بامرأة يُشتبه في تجسسها لصالح الصين. وعند عودته إلى منصبه وافق على خفض راتبه الأساسي من 1.5 مليون دولار إلى دولار واحد، وعلى عدم تلقي أي مكافآت حتى 2028. أما كبار المسؤولين الآخرون فنالوا مكافآت بقاء بقيمة 15 مليون دولار لكل منهم، ومنهم المديرة المالية كوليت كريس، التي شغلت منصب الرئيسة التنفيذية المؤقتة، وكبير المستشارين القانونيين تيم تيتر.</p>
 <p>تتركز التحقيقات الحكومية على ميغاسبيد، وهي شركة سنغافورية. ويقول مدعون أمريكيون إنها حوّلت رقائق إنفيديا إلى الصين، حيث يُحظر بيع معظمها. وأمام الكونغرس، قال هوانغ إن معرفته بأعمال ميغاسبيد محدودة، وإنه لا يعتقد أنها حوّلت أي رقائق. وقال تيتر إن إنفيديا أوقفت البيع لها في أكتوبر 2025 بسبب مخاوف الامتثال.</p>
 <p>كشفت إنفيديا أيضاً عن مراجعة منفصلة لشحنات إلى عميل واحد في تايوان. وقالت إنها ستبلغ عن أي مبيعات غير قانونية من تلقاء نفسها، وإنها لا تستطيع تقدير الخسارة المحتملة بعد. وتمثل تايوان أهمية كبيرة للشركة، فقد حققت منها نحو 30 مليار دولار في الربع الأخير، أي قرابة ثلث إيراداتها.</p>
@@ -96,16 +125,143 @@ footer{text-align:center;color:#6c7794;font-size:13px;margin-top:40px}
 
 <section>
 <h2>أسئلة وأجوبة</h2>
-<div class="qa">
-<div class="card"><div class="q">كيف يتلقى هوانغ أمواله الآن؟</div><div class="a">الصيغة الأدق: من الأرباح الموزعة (Dividends) على أسهمه، لا من راتبه. راتبه دولار واحد فقط، ولن يشارك في أي خطة مكافآت نقدية حتى نهاية السنة المالية 2028، ولن يحصل على أسهم جديدة في دورة مارس 2027. لكنه ما زال يملك نحو 3.4% من إنفيديا (حوالي 811 مليون سهم، مباشرة وعبر صناديق عائلية)، وتدفع الشركة أرباحاً نقدية لكل مساهم. وبإمكانه أيضاً بيع جزء من أسهمه متى شاء.</div></div>
-<div class="card"><div class="q">كم يتلقى الآن؟</div><div class="a">الراتب: دولار واحد سنوياً. أما الأرباح الموزعة فقد رفعتها إنفيديا هذا العام من سنت واحد إلى 25 سنتاً للسهم كل ربع سنة، أي دولار للسهم سنوياً. وبحسب تقدير إعلامي، يعادل ذلك نحو 203 ملايين دولار كل ربع سنة ونحو 811 مليون دولار سنوياً قبل الضرائب. للمقارنة، بلغت تعويضاته الإجمالية في السنة المالية 2026 نحو 36.3 مليون دولار.<div class="note">ملاحظة: الرقم تقدير يفترض بقاء الأرباح عند مستواها الحالي، ويشمل أسهماً تملكها صناديق عائلية.</div></div></div>
-<div class="card"><div class="q">لماذا استقال هوانغ؟</div><div class="a">قالت إنفيديا في إفصاحها إنه استقال في 11 نوفمبر بسبب انتهاكه مدونة قواعد السلوك وسياسة تضارب المصالح. وخسر عند استقالته أسهماً غير مستحقة بقيمة نحو 189 مليون دولار، ثم أعاده المجلس إلى منصبه.</div></div>
-<div class="card"><div class="q">هل خسر هوانغ ثروته؟</div><div class="a">لا. قدّرت فوربس ثروته بنحو 116.3 مليار دولار في 10 ديسمبر، وقدّرتها بلومبرغ بنحو 111 مليار دولار. ومعظم ثروته من أسهم إنفيديا التي يملكها منذ تأسيس الشركة عام 1993، لذلك تتحرك مع سعر السهم لا مع الراتب.</div></div>
-<div class="card"><div class="q">لماذا يعتبر خفض الراتب رمزياً؟</div><div class="a">لأن الراتب القديم (1.5 مليون دولار) كان جزءاً صغيراً جداً من دخله الإجمالي، وأغلبه كان أسهماً ومكافآت. أما دخله من الأرباح الموزعة فلم يتأثر بالقرار.</div></div>
+<div class='qa'>
+<div class='card'><div class='q'>كيف يتلقى هوانغ أمواله الآن؟</div><div class='a'>الصيغة الأدق: من الأرباح الموزعة (Dividends) على أسهمه، لا من راتبه. راتبه دولار واحد فقط، ولن يشارك في أي خطة مكافآت نقدية حتى نهاية السنة المالية 2028، ولن يحصل على أسهم جديدة في دورة مارس 2027. لكنه ما زال يملك نحو 3.4% من إنفيديا (حوالي 811 مليون سهم، مباشرة وعبر صناديق عائلية)، وتدفع الشركة أرباحاً نقدية لكل مساهم. وبإمكانه أيضاً بيع جزء من أسهمه متى شاء.</div></div>
+<div class='card'><div class='q'>كم يتلقى الآن؟</div><div class='a'>الراتب: دولار واحد سنوياً. أما الأرباح الموزعة فقد رفعتها إنفيديا هذا العام من سنت واحد إلى 25 سنتاً للسهم كل ربع سنة، أي دولار للسهم سنوياً. وبحسب تقدير إعلامي، يعادل ذلك نحو 203 ملايين دولار كل ربع سنة ونحو 811 مليون دولار سنوياً قبل الضرائب. للمقارنة، بلغت تعويضاته الإجمالية في السنة المالية 2026 نحو 36.3 مليون دولار.<div class='note'>ملاحظة: الرقم تقدير يفترض بقاء الأرباح عند مستواها الحالي، ويشمل أسهماً تملكها صناديق عائلية.</div></div></div>
+<div class='card'><div class='q'>لماذا استقال هوانغ؟</div><div class='a'>قالت إنفيديا في إفصاحها إنه استقال في 11 نوفمبر بسبب انتهاكه مدونة قواعد السلوك وسياسة تضارب المصالح. وخسر عند استقالته أسهماً غير مستحقة بقيمة نحو 189 مليون دولار، ثم أعاده المجلس إلى منصبه.</div></div>
+<div class='card'><div class='q'>هل خسر هوانغ ثروته؟</div><div class='a'>لا. قدّرت فوربس ثروته بنحو 116.3 مليار دولار في 10 ديسمبر، وقدّرتها بلومبرغ بنحو 111 مليار دولار. ومعظم ثروته من أسهم إنفيديا التي يملكها منذ تأسيس الشركة عام 1993، لذلك تتحرك مع سعر السهم لا مع الراتب.</div></div>
+<div class='card'><div class='q'>لماذا يعتبر خفض الراتب رمزياً؟</div><div class='a'>لأن الراتب القديم (1.5 مليون دولار) كان جزءاً صغيراً جداً من دخله الإجمالي، وأغلبه كان أسهماً ومكافآت. أما دخله من الأرباح الموزعة فلم يتأثر بالقرار.</div></div>
 </div>
 </section>
 
 <footer>المصدر: بي بي سي عربي، رويترز، سي إن بي سي، بلومبرغ · إعداد: كاليب بفول</footer>
 </div>
+
+<div class='view' id='scenarios'>
+<header>
+<span class='tag'>مشاهد للاختبار</span>
+<h1>بيتي والاتجاهات</h1>
+<p>مونولوجان قصيران بكلمات بسيطة</p>
+</header>
+
+<section>
+<h2>المونولوج ١: بيتي</h2>
+<svg class='illus' viewBox='0 0 420 300' role='img' aria-label='مخطط بيت فيه غرفة جلوس ومطبخ وحمام وغرفة نوم'>
+<defs><linearGradient id='hg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1d3b2a'/><stop offset='1' stop-color='#1a2250'/></linearGradient></defs>
+<path d='M10 90L210 20L410 90Z' fill='#76b900' opacity='.85'/>
+<rect x='30' y='90' width='360' height='190' rx='8' fill='url(#hg)' stroke='#9be15d' stroke-width='2'/>
+<path d='M210 90V280M210 180H390M290 180V280' stroke='#9be15d' stroke-opacity='.5' stroke-width='2' fill='none'/>
+<rect x='100' y='274' width='40' height='12' rx='3' fill='#5ec8ff'/>
+<g font-family='Tajawal,sans-serif' fill='#e8ecf5' text-anchor='middle' font-size='15' font-weight='700'>
+<text x='120' y='142'>غرفة الجلوس</text>
+<text x='300' y='150'>المطبخ</text>
+<text x='250' y='206'>الحمّام</text>
+<text x='340' y='207' font-size='13'>غرفة النوم</text>
+</g>
+<rect x='60' y='103' width='70' height='8' rx='2' fill='#e8ecf5'/>
+<rect x='90' y='111' width='10' height='6' fill='#9aa6c4'/>
+<ellipse cx='95' cy='170' rx='28' ry='11' fill='#9be15d' opacity='.8'/>
+<rect x='50' y='205' width='90' height='30' rx='10' fill='#5ec8ff'/>
+<rect x='50' y='195' width='90' height='14' rx='7' fill='#3aa6d9'/>
+<rect x='225' y='100' width='150' height='18' rx='4' fill='#cfd6e8'/>
+<circle cx='250' cy='109' r='5' fill='#0b0f1a'/><circle cx='270' cy='109' r='5' fill='#0b0f1a'/>
+<rect x='330' y='103' width='34' height='12' rx='3' fill='#76b900'/>
+<rect x='225' y='225' width='55' height='40' rx='14' fill='#e8ecf5' opacity='.85'/>
+<rect x='300' y='217' width='42' height='52' rx='6' fill='#5ec8ff'/>
+<rect x='304' y='221' width='34' height='14' rx='5' fill='#e8ecf5'/>
+<rect x='350' y='186' width='36' height='14' rx='3' fill='#9be15d'/>
+<circle cx='368' cy='212' r='6' fill='#cfd6e8'/>
+<rect x='350' y='240' width='30' height='34' rx='4' fill='#9aa6c4' opacity='.6'/>
+</svg>
+<div class='card say'>
+<p>أسكن في <mark>بيت</mark> صغير في مونتيري. عندما تدخل ترى غرفة الجلوس. فيها أريكة وتلفاز وطاولة. المطبخ على اليمين. هو صغير، وأطبخ فيه كل يوم.</p>
+<p>غرفة نومي في آخر البيت. فيها سرير ومكتب. أدرس على المكتب كل مساء. الحمّام بجانب غرفة نومي. في السنة الماضية سكنت مع صديق، لكن الآن أسكن وحدي. أحب بيتي لأنه هادئ وقريب من المدرسة.</p>
+</div>
+</section>
+
+<section>
+<h2>المونولوج ٢: الاتجاهات</h2>
+<svg class='illus' viewBox='0 0 640 380' role='img' aria-label='خريطة من المدرسة إلى البيت'>
+<rect x='0' y='0' width='640' height='380' rx='14' fill='#12182b'/>
+<rect x='60' y='140' width='40' height='200' fill='#2a3350'/>
+<rect x='60' y='140' width='560' height='40' fill='#2a3350'/>
+<rect x='310' y='100' width='40' height='240' fill='#2a3350'/>
+<path d='M80 340V160H620M330 100V340' stroke='#55608a' stroke-width='2' stroke-dasharray='8 8' fill='none'/>
+<rect x='480' y='195' width='140' height='120' rx='14' fill='#1d3b2a'/>
+<circle cx='510' cy='230' r='18' fill='#4a8f2a'/><circle cx='560' cy='260' r='22' fill='#4a8f2a'/><circle cx='590' cy='215' r='16' fill='#5ba832'/><circle cx='520' cy='290' r='14' fill='#5ba832'/>
+<g>
+<rect x='30' y='290' width='60' height='50' rx='6' fill='#5ec8ff'/>
+<path d='M24 292L60 268L96 292Z' fill='#3aa6d9'/>
+<rect x='52' y='310' width='16' height='30' fill='#0b0f1a'/>
+<path d='M60 268V250' stroke='#e8ecf5' stroke-width='2'/><path d='M60 250h14v8h-14z' fill='#76b900'/>
+</g>
+<g>
+<rect x='108' y='105' width='20' height='46' rx='5' fill='#0b0f1a' stroke='#9aa6c4' stroke-width='1.5'/>
+<circle cx='118' cy='115' r='5' fill='#e5484d'/><circle cx='118' cy='128' r='5' fill='#ffb347'/><circle cx='118' cy='141' r='5' fill='#76b900'/>
+</g>
+<g>
+<rect x='370' y='90' width='56' height='50' fill='#cfd6e8'/>
+<path d='M364 92L398 70L432 92Z' fill='#9aa6c4'/>
+<path d='M380 100V140M398 100V140M416 100V140' stroke='#12182b' stroke-width='4'/>
+</g>
+<g>
+<rect x='440' y='100' width='44' height='40' rx='4' fill='#ffb347'/>
+<path d='M452 112h20v10a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z' fill='#12182b'/>
+<path d='M472 114h5a4 4 0 0 1 0 8h-5' stroke='#12182b' stroke-width='3' fill='none'/>
+</g>
+<g>
+<rect x='525' y='82' width='62' height='58' fill='#e8ecf5'/>
+<path d='M517 84L556 52L595 84Z' fill='#76b900'/>
+<rect x='548' y='108' width='16' height='32' fill='#2f8f3a'/>
+<rect x='530' y='96' width='12' height='12' fill='#5ec8ff'/><rect x='570' y='96' width='12' height='12' fill='#5ec8ff'/>
+</g>
+<path class='route' d='M80 300V160H540' stroke='#76b900' stroke-width='5' stroke-dasharray='12 8' stroke-linecap='round' fill='none'/>
+<g><circle cx='80' cy='300' r='8' fill='#76b900'/><path d='M540 160l-12-8v16z' fill='#76b900'/></g>
+<rect x='456' y='192' width='34' height='22' rx='5' fill='#ffb347'/>
+<text x='473' y='208' text-anchor='middle' font-family='Tajawal,sans-serif' font-weight='800' font-size='15' fill='#0b0f1a'>٨</text>
+<g font-family='Tajawal,sans-serif' fill='#e8ecf5' font-weight='700' font-size='15' text-anchor='middle'>
+<text x='150' y='266'>١) دُر يسارًا</text>
+<text x='150' y='290' font-size='13' fill='#9aa6c4'>ثم امشِ شارعين</text>
+<text x='118' y='96' font-size='13'>الإشارة الضوئية</text>
+<text x='190' y='210'>٢) دُر يمينًا</text>
+<text x='330' y='216'>٣) اعبر الشارع</text>
+<text x='398' y='62' font-size='13'>بنك</text>
+<text x='462' y='92' font-size='13'>مقهى</text>
+<text x='556' y='44'>بيتي</text>
+<text x='550' y='334' fill='#9be15d'>الحديقة</text>
+<text x='60' y='362' fill='#5ec8ff'>المدرسة</text>
+<text x='473' y='186' font-size='13' fill='#ffb347'>الحافلة</text>
+</g>
+</svg>
+<div class='card say'>
+<p>من المدرسة إلى بيتي، اخرج من البوابة و<mark>دُر</mark> يسارًا. امشِ مباشرةً شارعين حتى <mark>الإشارة الضوئية</mark>. عند الإشارة <mark>دُر</mark> يمينًا. ثم <mark>اعبر</mark> الشارع. سترى بنكًا ومقهى. استمر حتى ترى الحديقة. بيتي أمام الحديقة. هو بيت أبيض وبابه أخضر.</p>
+<p>إذا ضللت الطريق، اتصل بي. أو اركب الحافلة رقم ٨ وانزل عند الحديقة. تستغرق عشر دقائق.</p>
+<div class='chips'>
+<span class='chip'>دُر<i>turn</i></span>
+<span class='chip'>اعبر<i>cross</i></span>
+<span class='chip'>الإشارة الضوئية<i>traffic light</i></span>
+<span class='chip'>أمام<i>in front of</i></span>
+</div>
+</div>
+</section>
+
+<footer>إعداد: كاليب بفول</footer>
+</div>
+
+</div>
+<script>
+(function(){
+  var btns=document.querySelectorAll('.sw button');
+  var views=document.querySelectorAll('.view');
+  function show(id){
+    btns.forEach(function(b){b.classList.toggle('on',b.dataset.v===id);b.setAttribute('aria-selected',b.dataset.v===id)});
+    views.forEach(function(v){v.classList.toggle('on',v.id===id)});
+    try{history.replaceState(null,'','#'+id)}catch(e){}
+    window.scrollTo(0,0);
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+  show(location.hash==='#scenarios'?'scenarios':'news');
+})();
+</script>
 </body>
 </html>
