@@ -1,0 +1,6 @@
+.bar{overflow:hidden;white-space:nowrap;padding:10px 0;text-align:left}
+.marquee{display:flex;width:max-content;animation:marquee 120s linear infinite}
+.marquee-group{display:flex;flex-shrink:0}
+.marquee-group span{padding:0 40px}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee{animation:none;width:100%;justify-content:center}.marquee-group[aria-hidden="true"]{display:none}.marquee-group span:not(:first-child){display:none}}
