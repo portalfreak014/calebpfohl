@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FREE Manifestation E-Book | Madame DeVaux</title>
-<meta name="robots" content="noindex">
+<title>Free Manifestation E-Book | Madame DeVaux</title>
+<meta name="description" content="Download the free manifestation e-book from Madame DeVaux: shameless knowing, proven techniques, and nervous system tools to redefine what's real for you.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body id="top">
 <div class="bar">&#9888; FREE DOWNLOAD ENDS SOON &mdash; CLAIM YOUR COPY BEFORE IT'S GONE</div>
-<header>MADAME DEVAUX</header>
+<header><a href="https://madamedevaux.com" aria-label="Madame DeVaux home">MADAME DEVAUX</a></header>
 
 <div class="hero">
 <h1>Redefine <span>&ldquo;Real.&rdquo;</span></h1>
-<p>Get the FREE e-book that shows you how to manifest with shameless knowing &mdash; no fluff, just the fundamentals in one place. <b>[EDIT: your headline promise]</b></p>
+<p>Get the FREE e-book that shows you how to manifest with shameless knowing &mdash; no fluff, just the fundamentals in one place.</p>
 <div class="timer" id="timer">
 <div><b id="h">00</b>hrs</div><div><b id="m">00</b>min</div><div><b id="s">00</b>sec</div>
 </div>
 <form id="signup" action="#" method="post">
-<input type="email" placeholder="Your best email" required>
+<input type="email" name="email" placeholder="Your best email" aria-label="Your email address" required>
 <button type="submit">SEND ME THE FREE BOOK &rarr;</button>
 </form>
-<div class="small">Instant delivery. No spam. Unsubscribe anytime.</div>
+<div class="small" id="form-msg" role="status">Instant delivery. No spam. Unsubscribe anytime.</div>
 </div>
 
 <section>
@@ -42,12 +42,15 @@
 </section>
 
 <section>
-<h2>Don't Take Our Word For It</h2>
-<div class="grid">
-<div class="card quote">&ldquo;The updated Affirmations are now matching my desires perfectly.&rdquo;<small>&mdash; unicorninmoon</small></div>
-<div class="card quote">&ldquo;I listened every day for 30 days and felt calm, confident, and focused.&rdquo;<small>&mdash; Zee</small></div>
-<div class="card quote">&ldquo;Madame Devaux's work is top notch and I highly recommend it.&rdquo;<small>&mdash; Marianne Morton</small></div>
+<h2>Loved Across Every Offering</h2>
+<p class="lead">Reviews from customers of Madame DeVaux's custom subliminals, affirmations, email readings, and one-on-one guidance, as shared on <a href="https://madamedevaux.com">madamedevaux.com</a>.</p>
+<div class="reviews" id="reviews" aria-roledescription="carousel" aria-label="Customer reviews">
+<button class="rv-btn rv-prev" type="button" aria-label="Previous review">&lsaquo;</button>
+<div class="reviews-track" id="reviews-track"></div>
+<button class="rv-btn rv-next" type="button" aria-label="Next review">&rsaquo;</button>
 </div>
+<div class="rv-dots" id="reviews-dots"></div>
+<p class="lead"><a href="https://madamedevaux.com">Read all reviews on madamedevaux.com &rarr;</a></p>
 </section>
 
 <section class="final">
@@ -56,7 +59,8 @@
 <a class="btn" href="#top">GET MY FREE E-BOOK NOW</a>
 </section>
 
-<footer>&copy; Madame DeVaux &middot; Mock page &mdash; placeholder content</footer>
+<footer>&copy; Madame DeVaux &middot; <a href="https://madamedevaux.com">madamedevaux.com</a></footer>
+<script src="reviews.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

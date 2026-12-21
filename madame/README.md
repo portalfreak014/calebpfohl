@@ -1,8 +1,6 @@
-# Madame DeVaux - Lead Magnet Landing Page (Mock)
+# Madame DeVaux - Free E-Book Landing Page
 
-Placeholder landing page for the free manifestation e-book. Styled to loosely match [madamedevaux.com](https://madamedevaux.com) (plum / gold / cream, Georgia serif) with extra urgency: top banner, daily-resetting countdown, pulsing CTA.
-
-**Status:** filler. Copy, colors, and form are all placeholders.
+One-page lead magnet for the free manifestation e-book. Styled to match the [madamedevaux.com](https://madamedevaux.com) theme (pink gradient, lime pill buttons, rounded cards).
 
 ## Files
 
@@ -10,8 +8,9 @@ Placeholder landing page for the free manifestation e-book. Styled to loosely ma
 |------|---------|
 | `index.html` | Page markup and copy |
 | `styles.css` | Styling; colors are CSS variables at the top |
-| `script.js` | Countdown timer and form placeholder |
-| `TODO.md` | What to finish before going live |
+| `script.js` | Countdown timer and signup form |
+| `reviews.js` | Scrollable reviews carousel (arrows, dots, swipe, autoplay) |
+| `TODO.md` | Remaining launch tasks |
 
 ## Run locally
 
@@ -19,12 +18,11 @@ Open `index.html` in a browser, or run `python -m http.server` in this folder.
 
 ## Edit
 
-- Brand colors: change the `:root` variables in `styles.css`.
-- Headline: search `[EDIT` in `index.html`.
-- Form: wire `#signup` in `script.js` to your email provider (MailerLite, Kit, Mailchimp, etc.).
+- Colors: `:root` variables in `styles.css`.
+- Reviews: the `REVIEWS` array at the top of `reviews.js`.
+- Signup: set `FORM_ENDPOINT` in `script.js` to your email provider's form URL.
 
 ## Notes
 
-- The countdown is cosmetic and resets every day. Don't claim a real deadline unless it is one.
-- Testimonials are copied from the main site; confirm you can reuse them.
-- Page has `noindex` so search engines skip it until you're ready.
+- The countdown resets at local midnight each day.
+- Reviews come from madamedevaux.com.
