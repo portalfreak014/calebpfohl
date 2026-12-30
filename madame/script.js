@@ -1,17 +1,4 @@
-// Countdown to local midnight, resets daily.
 (function () {
-  var pad = function (x) { return String(x).padStart(2, '0'); };
-  function tick() {
-    var now = new Date(), end = new Date(now);
-    end.setHours(24, 0, 0, 0);
-    var d = end - now;
-    document.getElementById('h').textContent = pad(Math.floor(d / 36e5));
-    document.getElementById('m').textContent = pad(Math.floor(d % 36e5 / 6e4));
-    document.getElementById('s').textContent = pad(Math.floor(d % 6e4 / 1e3));
-  }
-  tick();
-  setInterval(tick, 1000);
-
   var form = document.getElementById('signup');
   var msg = document.getElementById('form-msg');
   var cfg = document.getElementById('download-config');
@@ -19,20 +6,28 @@
   // Static (non-Shopify) hosting only: set to an email provider form URL.
   var FORM_ENDPOINT = '';
 
-  function showFallbackLink() {
-    msg.textContent = 'Thank you! ';
+  function addLink(text, href, blank) {
     var a = document.createElement('a');
-    a.href = DOWNLOAD_URL;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = 'Click here to download your e-book.';
-    a.style.color = 'inherit';
-    a.style.fontWeight = '800';
+    a.href = href;
+    a.textContent = text;
+    a.className = 'next-step';
+    if (blank) { a.target = '_blank'; a.rel = 'noopener'; }
+    msg.appendChild(document.createElement('br'));
     msg.appendChild(a);
   }
 
+  function nextStep() {
+    addLink("Next: explore Madame DeVaux's subliminals, affirmations & guidance \u2192", 'https://madamedevaux.com', false);
+  }
+
+  function showFallbackLink() {
+    msg.textContent = 'Thank you!';
+    addLink('Click here to download your e-book.', DOWNLOAD_URL, true);
+    nextStep();
+  }
+
   function startDownload() {
-    if (!DOWNLOAD_URL) return;
+    if (!DOWNLOAD_URL || !msg) return;
     var name = decodeURIComponent(DOWNLOAD_URL.split('?')[0].split('/').pop()) || 'ebook.pdf';
     msg.textContent = 'Thank you! Your download is starting...';
     fetch(DOWNLOAD_URL)
@@ -47,6 +42,7 @@
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
         msg.textContent = 'Thank you! Your download has started. Check your downloads folder.';
+        nextStep();
       })
       .catch(showFallbackLink);
   }
@@ -79,7 +75,7 @@
       return;
     }
     fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), mode: 'no-cors' })
-      .then(function () { form.reset(); msg.textContent = 'Check your inbox for your free e-book.'; })
+      .then(function () { form.reset(); msg.textContent = 'Check your inbox for your free e-book.'; nextStep(); })
       .catch(function () { msg.textContent = 'Something went wrong. Please try again.'; });
   });
 

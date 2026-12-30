@@ -6,23 +6,21 @@ One-page lead magnet for the free manifestation e-book. Styled to match the [mad
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Page markup and copy |
-| `styles.css` | Styling; colors are CSS variables at the top |
-| `script.js` | Countdown timer and signup form |
+| `index.html` | Static page markup and copy |
+| `shopify/page.madame-landing.liquid` | Same page as a Shopify page template (saves emails as customers, auto-downloads the PDF) |
+| `styles.css` | Main styling; colors are CSS variables at the top |
+| `marquee.css` | Top banner scroll, book cover mockup, post-download link |
+| `script.js` | Signup form, download, and next-step link |
 | `reviews.js` | Scrollable reviews carousel (arrows, dots, swipe, autoplay) |
 | `TODO.md` | Remaining launch tasks |
-
-## Run locally
-
-Open `index.html` in a browser, or run `python -m http.server` in this folder.
 
 ## Edit
 
 - Colors: `:root` variables in `styles.css`.
 - Reviews: the `REVIEWS` array at the top of `reviews.js`.
-- Signup: set `FORM_ENDPOINT` in `script.js` to your email provider's form URL.
+- Shopify PDF: set `ebook_filename` in the Liquid template to the file name in Content > Files.
 
 ## Notes
 
-- The countdown resets at local midnight each day.
+- No fake urgency: the banner says what the offer is, and nothing counts down.
 - Reviews come from madamedevaux.com.

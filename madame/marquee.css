@@ -1,6 +1,12 @@
 .bar{overflow:hidden;white-space:nowrap;padding:10px 0;text-align:left}
 .marquee{display:flex;width:max-content;animation:marquee 120s linear infinite}
+.bar:hover .marquee{animation-play-state:paused}
 .marquee-group{display:flex;flex-shrink:0}
 .marquee-group span{padding:0 40px}
 @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.book{width:150px;height:210px;margin:0 auto 28px;padding:18px 14px;border-radius:6px 14px 14px 6px;background:#fcf2f4;color:#4a2c5a;box-shadow:-8px 8px 0 #2e2a39,0 14px 30px rgba(0,0,0,.25);transform:rotate(-3deg);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-left:10px solid #ef5d90}
+.book b{font-size:13px;letter-spacing:.1em;font-weight:800}
+.book i{display:block;width:60%;height:2px;background:#ef5d90;margin:12px 0}
+.book em{font-size:13px}
+.next-step{display:inline-block;margin-top:6px;color:inherit;font-weight:800;text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.marquee{animation:none;width:100%;justify-content:center}.marquee-group[aria-hidden="true"]{display:none}.marquee-group span:not(:first-child){display:none}}
