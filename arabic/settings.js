@@ -33,8 +33,8 @@
     #fursa-settings-dialog h3 {margin:22px 0 8px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--v,#49454f));}
     #fursa-settings-dialog p {margin:0 0 8px;overflow-wrap:anywhere;}
     #fursa-settings-dialog .fs-note {font-size:.82rem;color:var(--muted,var(--v,#49454f));}
-    /* Bottom row: the auth button stretches to fill the space, the X sits to its right. */
-    #fursa-settings-dialog .fs-actions {display:flex;align-items:center;gap:8px;}
+    /* Bottom row: the auth button stretches to fill the space, the X sits to its right. It stays pinned to the bottom of the dialog while the rest scrolls. */
+    #fursa-settings-dialog .fs-actions {position:sticky;bottom:-24px;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -24px -24px;padding:12px 24px 24px;background:var(--surface,var(--s,#fffbfe));border-top:1px solid var(--outline-variant,var(--ov,#cac4d0));}
     #fursa-settings-close {flex:0 0 auto;width:48px;height:48px;padding:0;border:1.5px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:50%;background:transparent;color:inherit;font-size:26px;line-height:1;cursor:pointer;}
     #fursa-settings-methods {display:block;margin:0 0 12px;padding:9px 16px;border:1.5px solid var(--outline-variant,var(--ov,#cac4d0));border-radius:999px;background:transparent;color:inherit;font:700 .85rem system-ui;cursor:pointer;}
     #fursa-settings-methods[hidden] {display:none;}
@@ -50,7 +50,7 @@
     #fursa-settings-dialog .fs-preview-en {margin:4px 0 0;font-size:.95rem;}
     #fursa-settings-auth {flex:1 1 auto;width:auto;min-width:0;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:var(--primary,var(--p,#6750a4));color:var(--on-primary,#fff);font-size:15px;font-weight:700;cursor:pointer;}
     #fursa-settings-auth:disabled {opacity:.55;cursor:wait;}
-    #fursa-settings-status {min-height:1.5em;margin-top:8px;font-size:.85rem;}
+    #fursa-settings-status {min-height:1.5em;margin:12px 0 0;font-size:.85rem;}
     #fursa-settings-dialog button:focus-visible,#fursa-settings-dialog input:focus-visible,[data-settings-open]:focus-visible {outline:3px solid var(--primary,var(--p,#6750a4));outline-offset:3px;}
     [data-pill-nav] .nav button.fursa-settings-btn {display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:52px;padding:3px 2px;border:0;border-radius:999px;background:transparent;color:var(--muted,var(--v,#49454f));font-size:.65rem;font-weight:700;line-height:1.1;cursor:pointer;}
     [data-pill-nav] .nav button.fursa-settings-btn:hover {background:var(--surface-container,var(--sl,#f7f2fa));}
@@ -120,11 +120,11 @@
       <h3>Account</h3>
       <p id="fursa-settings-account"></p>
       <button id="fursa-settings-methods" type="button" hidden>Sign-in methods</button>
+      <p id="fursa-settings-status" role="status" aria-live="polite"></p>
       <div class="fs-actions">
         <button id="fursa-settings-auth" type="button" disabled>Loading sign-in\u2026</button>
         <button id="fursa-settings-close" type="button" aria-label="Close settings">\u00d7</button>
-      </div>
-      <p id="fursa-settings-status" role="status" aria-live="polite"></p>`;
+      </div>`;
     document.body.append(dialog);
     radios = [...dialog.querySelectorAll('input[name=fursa-font]')];
     authButton = dialog.querySelector('#fursa-settings-auth');
