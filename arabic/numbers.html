@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Numbers — Arabic Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Noto+Sans+Arabic:wght@400;700&family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#6750a4;--on-primary:#fff;--primary-container:#e9ddff;--on-primary-container:#21005d;--surface:#fffbfe;--surface-low:#f7f2fa;--surface-high:#ece6f0;--on-surface:#1c1b1f;--variant:#49454f;--outline-variant:#cac4d0;--success:#146c2e;--success-container:#b9f8c8;--error:#ba1a1a;--error-container:#ffdad6}
+html[data-theme=dark]{--success:#7fdc97;--success-container:#0f3d1c;--error:#ffb4ab;--error-container:#5c1a14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--on-surface);font-family:"Noto Sans","Noto Sans Arabic",system-ui,sans-serif}
+.app{width:min(100%,520px);min-height:100dvh;margin:0 auto;padding:16px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;min-height:56px}
+.icon-button{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--variant);text-decoration:none}
+.icon-button:hover{background:var(--surface-high)}
+.material-symbols-rounded{font-family:"Material Symbols Rounded";font-style:normal;font-size:24px;line-height:1;display:inline-block}
+h1{margin:0;font-size:1rem;font-weight:800;flex:1;text-align:center;padding-right:48px}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;font:800 .9rem inherit;font-family:inherit;cursor:pointer;color:var(--on-primary);background:var(--primary)}
+.button.tonal{color:var(--on-primary-container);background:var(--primary-container)}
+.modes{display:grid;gap:10px}
+.mode{padding:16px;border:2px solid transparent;border-radius:18px;background:var(--surface-low);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mode:hover{background:var(--surface-high);border-color:var(--primary)}
+.mode b{display:block}.mode span{color:var(--variant);font-size:.8rem}
+.pill{align-self:center;padding:6px 14px;border-radius:999px;background:var(--surface-high);color:var(--variant);font-size:.8rem;font-weight:700}
+#answer{width:100%;height:64px;border:2px solid var(--outline-variant);border-radius:18px;background:var(--surface);color:var(--on-surface);font:700 1.8rem inherit;font-family:inherit;text-align:center}
+#answer:focus{outline:3px solid var(--primary);outline-offset:2px;border-color:var(--primary)}
+#answer.ok{border-color:var(--success);background:var(--success-container)}
+#answer.bad{border-color:var(--error);background:var(--error-container)}
+#fb{min-height:3.2em;font-size:1.1rem}
+#fb .ar{font-family:"Noto Sans Arabic",sans-serif;font-size:1.4rem;display:block}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="icon-button" href="arabic.html" aria-label="Back"><span class="material-symbols-rounded" aria-hidden="true">close</span></a>
+    <h1>Numbers</h1>
+  </header>
+  <main>
+    <section id="menu" class="modes">
+      <button class="mode" data-mode="ten"><b>10 numbers</b><span>Ten rounds, then your score.</span></button>
+      <button class="mode" data-mode="endless"><b>Endless</b><span>Keep going until you stop.</span></button>
+    </section>
+    <section id="game" hidden>
+      <div class="pill" id="stat"></div>
+      <div class="row" style="margin:16px 0"><button class="button tonal" id="replay" type="button"><span class="material-symbols-rounded" aria-hidden="true">volume_up</span>Replay</button></div>
+      <input id="answer" type="text" inputmode="numeric" autocomplete="off" aria-label="Number you heard" placeholder="?">
+      <p id="fb" role="status"></p>
+      <div class="row"><button class="button" id="submit" type="button">Check</button><button class="button tonal" id="quit" type="button">Quit</button></div>
+    </section>
+    <section id="end" hidden>
+      <h2 id="endtitle" style="margin:0"></h2>
+      <p id="endtext"></p>
+      <div class="row"><button class="button" id="again" type="button">Play again</button><button class="button tonal" id="tomenu" type="button">Menu</button></div>
+    </section>
+  </main>
+</div>
+<script src="theme.js"></script>
+<script src="tts-voice.js"></script>
+<script>
+(function(){
+  var ONES=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
+  var TENS=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+  var TEENS={11:'أحد عشر',12:'اثنا عشر'};
+  function ar(n){
+    if(n===100)return 'مائة';
+    if(n<=10)return ONES[n];
+    if(n<=19)return TEENS[n]||(ONES[n-10]+' عشر');
+    var t=Math.floor(n/10),o=n%10;
+    return o?(ONES[o]+' و'+TENS[t]):TENS[t];
+  }
+  var $=function(id){return document.getElementById(id)};
+  var mode,current,last,right,total,locked,waiting;
+  function show(id){['menu','game','end'].forEach(function(s){$(s).hidden=s!==id})}
+  function say(){ if(window.FursaVoice)window.FursaVoice.speak(ar(current)); }
+  function stat(){ $('stat').textContent=mode==='ten'?('Question '+Math.min(total+1,10)+' of 10 · '+right+' correct'):(right+' / '+total+' correct'); }
+  function next(){
+    do{current=1+Math.floor(Math.random()*100)}while(current===last);
+    last=current;locked=false;waiting=false;
+    var a=$('answer');a.value='';a.className='';a.disabled=false;
+    $('fb').textContent='';$('submit').textContent='Check';
+    stat();a.focus();setTimeout(say,150);
+  }
+  function start(m){mode=m;right=0;total=0;last=0;show('game');next()}
+  function check(){
+    if(waiting){if(mode==='ten'&&total>=10)return finish();return next()}
+    var v=$('answer').value.trim();if(!v)return;
+    var ok=parseInt(v,10)===current;total++;if(ok)right++;
+    var a=$('answer');a.className=ok?'ok':'bad';a.disabled=true;
+    $('fb').innerHTML=(ok?'Correct':'It was '+current)+'<span class="ar" lang="ar" dir="rtl">'+ar(current)+'</span>';
+    stat();waiting=true;$('submit').textContent=(mode==='ten'&&total>=10)?'Finish':'Next';
+    $('submit').focus();
+  }
+  function finish(){
+    show('end');$('endtitle').textContent=right+' / '+total;
+    $('endtext').textContent=right===total?'Perfect.':(mode==='ten'?'Nice work.':'Stopped.');
+  }
+  document.querySelectorAll('.mode').forEach(function(b){b.addEventListener('click',function(){start(b.dataset.mode)})});
+  $('replay').addEventListener('click',function(){say();if(!waiting)$('answer').focus()});
+  $('submit').addEventListener('click',check);
+  $('quit').addEventListener('click',function(){if(window.FursaVoice)window.FursaVoice.cancel();total?finish():show('menu')});
+  $('again').addEventListener('click',function(){start(mode)});
+  $('tomenu').addEventListener('click',function(){show('menu')});
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!$('game').hidden){e.preventDefault();check()}});
+  $('answer').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,3)});
+})();
+</script>
+</body>
+</html>
